@@ -21,7 +21,7 @@ section{display:none;margin-top:14px;flex-direction:column;gap:14px}section.on{d
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;min-width:0}
 h2{font-size:15px;margin:0 0 10px;font-weight:700}h3{font-size:14px;margin:12px 0 6px}
 .mut{color:var(--mut);font-size:13px}
-button,a.b{font:inherit;font-weight:600;color:#fff;background:var(--acc);border:0;border-radius:12px;padding:10px 14px;text-decoration:none;display:inline-block;cursor:pointer}
+button,a.b,label.b{font:inherit;font-weight:600;color:#fff;background:var(--acc);border:0;border-radius:12px;padding:10px 14px;text-decoration:none;display:inline-block;cursor:pointer}
 button.s,a.s{background:var(--chip);color:var(--acc)}button.on{background:var(--acc);color:#fff}button.ic{background:rgba(255,255,255,.2);color:#fff;padding:7px 10px;font-size:14px;white-space:nowrap}
 button:focus-visible,a:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
@@ -341,7 +341,7 @@ function legCard(){
   $('legb').className='';$('legb').innerHTML=o;$('legmap').onclick=function(){tab('mappa');focusDay(d)};
 }
 function volo(s,isT){
-  if(!s.volo)return '';var d=new Date(s.d+'T09:30:00'),diff=d-new Date(),o='<div class="card" style="margin-top:10px;border-color:var(--acc2)"><b>✈️ Volo TO3818 alle 16:55</b><br>Partenza da Nantes consigliata alle <b>9:30</b>, auto a Orly entro le <b>14:00</b>.';
+  if(!s.volo)return '';var d=new Date(s.d+'T09:30:00'),diff=d-new Date(),o='<div class="card" style="margin-top:10px;border-color:var(--acc2)"><b>✈️ Volo TO3818 alle 16:55</b><br>Partenza da Nantes consigliata alle <b>9:30</b>, auto Thrifty a Orly entro le <b>15:00</b> (meglio 14:00), serbatoio come al ritiro.';
   if(isT&&diff>0){var m=Math.round(diff/60000);o+='<br>Mancano <b>'+(m>=60?Math.floor(m/60)+' h ':'')+(m%60)+' min</b> alla partenza.'}else if(isT)o+='<br>L\'orario consigliato è passato: parti appena puoi.';
   return o+'</div>';
 }
@@ -442,7 +442,7 @@ function drawRest(){
 }
 
 // ---------- Mappa
-var CATS=[['⛽','Distributori','[amenity=fuel]'],['🛒','Supermercati','[shop=supermarket]'],['💊','Farmacie','[amenity=pharmacy]'],['🏥','Pronto soccorso','[amenity=hospital]'],['🍽️','Ristoranti','[amenity=restaurant]'],['🚻','Aree di sosta','[highway=rest_area]'],['🔧','Officine','[shop=car_repair]']],curCat=null;
+var CATS=[['⛽','Distributori','[amenity=fuel]'],['🛒','Supermercati','[shop=supermarket]'],['💊','Farmacie','[amenity=pharmacy]'],['🏥','Pronto soccorso','[amenity=hospital]'],['🍽️','Ristoranti','[amenity=restaurant]'],['🚻','Aree di sosta','[highway=rest_area]'],['🅿️','Parcheggi','[amenity=parking]'],['🔧','Officine','[shop=car_repair]']],curCat=null;
 function initMap(){
   if(!window.L){$('mapinfo').textContent='Mappa non caricata.';return}
   if(map){setTimeout(function(){map.invalidateSize()},50);return}
@@ -527,10 +527,11 @@ function driveWx(){
 }
 
 // ---------- Documenti
-var DOCF=[['nol','Noleggio auto','compagnia, n. prenotazione, telefono'],['nolorari','Orari noleggio','ritiro 23/12 ore…, riconsegna 2/1 ore…'],['pnr','Codice volo','codice prenotazione Transavia'],['ass','Assicurazione','polizza e numero assistenza'],['note','Altro','']];
+var DOCF=[['nol','Numero noleggio','numero di conferma Thrifty'],['pnr','Codice volo','codice prenotazione Transavia'],['ass','Assicurazione','polizza e numero assistenza'],['note','Altro','']];
 function docs(){
   var v=load('docs')||{},o='<h3 style="margin-top:0">✈️ Voli Transavia</h3><dl class="doc"><dt>Andata</dt><dd>TO3811 · mer 23/12 · Palermo 11:35 → Orly 14:10</dd><dt>Ritorno</dt><dd>TO3818 · sab 2/1 · Orly 16:55 → Palermo 19:25</dd></dl>';
-  o+='<h3>🅿️ Parcheggio a Palermo</h3><dl class="doc"><dt>Dove</dt><dd>GO1 ParkinGO Palermo (scoperto), Via Agnelleria snc, 90044 Carini (PA)</dd><dt>Quando</dt><dd>23/12 ore 09:00 → 2/1 ore 19:30</dd><dt>Contatti</dt><dd><a href="tel:+393783054440" style="color:var(--acc)">378 305 4440</a> · palermoGO1@parkingo.com</dd></dl><p class="warnt">⚠ Il volo atterra alle 19:25: valuta di estendere la fine della prenotazione.</p>';
+  o+='<h3>🚗 Noleggio auto</h3><dl class="doc"><dt>Chi</dt><dd>Thrifty, aeroporto di Orly (al terminal)</dd><dt>Auto</dt><dd>Renault Clio o simile, cambio manuale</dd><dt>Ritiro</dt><dd>mer 23/12 dalle 15:00</dd><dt>Riconsegna</dt><dd>sab 2/1 entro le 15:00, serbatoio allo stesso livello</dd><dt>Cauzione</dt><dd>750 € su carta di credito fisica di Orlando, con PIN</dd><dt>Telefono</dt><dd><a href="tel:+33825889265" style="color:var(--acc)">+33 825 889 265</a></dd></dl><p class="mut">Numeri di prenotazione e voucher: nella cartella Drive.</p>';
+  o+='<h3>🅿️ Parcheggio a Palermo</h3><dl class="doc"><dt>Dove</dt><dd>GO1 ParkinGO Palermo (scoperto), Via Agnelleria snc, 90044 Carini (PA)</dd><dt>Quando</dt><dd>23/12 ore 09:00 → 2/1 ore 19:30</dd><dt>Contatti</dt><dd><a href="tel:+393783054440" style="color:var(--acc)">378 305 4440</a> · palermoGO1@parkingo.com</dd></dl><p class="warnt">⚠ Il volo atterra alle 19:25: al check-in chiedi di spostare l’uscita (si può fare in parcheggio). Al rientro chiama la navetta con il numero sul foglietto.</p>';
   o+='<h3>🛏️ Alloggi</h3>'+Object.keys(HOTEL).map(function(c){var h=HOTEL[c];return '<div class="li"><div><b>'+esc(c)+'</b> · '+esc(h.n)+'<div class="mut">'+esc(h.a)+(h.tel?' · '+esc(h.tel):'')+'<br>'+esc(h.note)+'</div></div><a target="_blank" rel="noopener" href="'+gmQ(h.a)+'">Vai</a></div>'}).join('');
   o+='<h3>✏️ I tuoi dati</h3><p class="mut" style="margin-top:0">Restano salvati solo su questo telefono.</p>'+DOCF.map(function(f){return '<label style="display:block;margin:8px 0"><span class="mut">'+f[1]+'</span><input id="doc_'+f[0]+'" style="width:100%" placeholder="'+esc(f[2])+'" value="'+esc(v[f[0]]||'')+'"></label>'}).join('');
   $('docs').innerHTML=o;DOCF.forEach(function(f){$('doc_'+f[0]).oninput=function(){v[f[0]]=this.value;save('docs',v)}});
@@ -580,7 +581,8 @@ function spese(){
 }
 
 // ---------- Valigia
-var PK=load('pack')||PACK.map(function(s){return{t:s[0],items:s[1].map(function(t){return{t:t,c:false}})}});var pkOpen=load('packopen')||{};
+var PK=load('pack')||PACK.map(function(s){return{t:s[0],items:s[1].map(function(t){return{t:t,c:false}})}});
+if((load('packv')||1)<PACKV){PACK.forEach(function(d){var sec=PK.filter(function(x){return x.t===d[0]})[0];if(!sec){PK.push({t:d[0],items:d[1].map(function(t){return{t:t,c:false}})});return}d[1].forEach(function(t){if(!sec.items.some(function(i){return i.t===t}))sec.items.push({t:t,c:false})})});save('pack',PK);save('packv',PACKV)}var pkOpen=load('packopen')||{};
 function pack(){
   var b=$('pack'),tot=0,done=0;b.innerHTML='';
   PK.forEach(function(sec,si){
@@ -601,8 +603,9 @@ $('packopen').onclick=function(){var all=PK.every(function(_,i){return pkOpen[i]
 $('packreset').onclick=function(){PK.forEach(function(s){s.items.forEach(function(it){it.c=false})});save('pack',PK);pack()};
 
 // ---------- Checklist
-var DEF=['Gomme invernali o quattro stagioni (consigliate, qui non obbligatorie)','Seggiolino per Giulio','Giubbotto catarifrangente e triangolo','Liquido lavavetri antigelo e raschietto','Carta contactless per pedaggi e distributori','Pieno prima del 25 dicembre e del 1 gennaio','Documenti, tessera sanitaria, contratto noleggio','Prolungare il parcheggio ParkinGO oltre le 19:30 del 2/1','Prenotare il 31 sera a Nantes (Chez Maman: 02 51 72 20 63)','Prenotare lo slot delle Machines de l\'Île'];
+var DEF=['Gomme invernali o quattro stagioni (consigliate, qui non obbligatorie)','Seggiolino per Giulio','Giubbotto catarifrangente e triangolo','Liquido lavavetri antigelo e raschietto','Carta contactless per pedaggi e distributori','Pieno prima del 25 dicembre e del 1 gennaio','Documenti, tessera sanitaria, contratto noleggio','Prenotare il 31 sera a Nantes (Chez Maman: 02 51 72 20 63)','Prenotare lo slot delle Machines de l\'Île','Check-in online andata: dal 22/12 alle 5:35 (30 ore prima)','Check-in online ritorno: dal 1/1 alle 10:55','Prenotare il parcheggio dell\'Adagio a Nantes (24 €/giorno)','Scegliere un parcheggio pubblico a Rennes vicino alla stazione','Avvisare ParkinGO al check-in: rientro dopo le 19:30'];
 var CK=load('chk2')||DEF.map(function(t){return{t:t,c:false}});
+if((load('ckv')||1)<2){DEF.forEach(function(t){if(!CK.some(function(i){return i.t===t}))CK.push({t:t,c:false})});save('chk2',CK);save('ckv',2)}
 function ck(){var b=$('chk');b.innerHTML='';CK.forEach(function(it,i){var l=document.createElement('label');l.className='c';var c=document.createElement('input');c.type='checkbox';c.checked=!!it.c;c.onchange=function(){it.c=c.checked;save('chk2',CK)};var sp=document.createElement('span');sp.textContent=it.t;sp.style.flex='1';var x=document.createElement('button');x.className='s';x.textContent='×';x.setAttribute('aria-label','Elimina');x.style.padding='0 10px';x.onclick=function(e){e.preventDefault();CK.splice(i,1);save('chk2',CK);ck()};l.appendChild(c);l.appendChild(sp);l.appendChild(x);b.appendChild(l)});
   var f=document.createElement('div');f.className='row';f.style.marginTop='8px';f.innerHTML='<input id="newck" placeholder="Aggiungi una voce" style="flex:1"><button id="addck">Aggiungi</button><button class="s" id="rstck">Azzera spunte</button>';b.appendChild(f);
   $('addck').onclick=function(){var v=$('newck').value.trim();if(!v)return;CK.push({t:v,c:false});save('chk2',CK);ck()};
