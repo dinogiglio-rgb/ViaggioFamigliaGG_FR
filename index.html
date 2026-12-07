@@ -75,6 +75,15 @@ ul{margin:4px 0 0;padding-left:20px}label.c{display:flex;gap:10px;padding:6px 0;
 input,select{font:inherit;padding:9px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--fg);min-width:0}
 .bars div{display:grid;grid-template-columns:96px 1fr 64px;gap:8px;align-items:center;margin:6px 0;font-size:13px}.bars i{display:block;height:12px;border-radius:6px;background:var(--acc)}
 .doc{display:grid;grid-template-columns:110px 1fr;gap:4px 10px;font-size:14px}.doc dt{color:var(--mut)}.doc dd{margin:0;overflow-wrap:anywhere}
+.bar2{height:10px;border-radius:9px;background:var(--chip);overflow:hidden}.bar2 i{display:block;height:100%;width:0;background:var(--acc);transition:width .4s}
+details.pk{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:0 14px}
+details.pk summary{list-style:none;cursor:pointer;padding:14px 0;display:flex;justify-content:space-between;align-items:center;font-weight:700;gap:8px}
+details.pk summary::-webkit-details-marker{display:none}
+details.pk summary .cnt{font-size:12px;font-weight:700;border-radius:99px;padding:2px 10px;background:var(--chip);color:var(--mut);white-space:nowrap}
+details.pk summary .cnt.ok{background:var(--acc);color:#fff}
+details.pk[open]{padding-bottom:10px}
+details.pk label.c span{flex:1}details.pk label.c.done span{color:var(--mut);text-decoration:line-through}
+#pack{display:flex;flex-direction:column;gap:10px}
 /* Giulio */
 .kid{border-radius:20px;padding:16px;background:linear-gradient(160deg,#ffcf5a,#ff8a3d);color:#2b1600}
 .kid h2{color:#2b1600;font-size:18px}
@@ -126,7 +135,18 @@ input,select{font:inherit;padding:9px;border-radius:10px;border:1px solid var(--
  <div class="card" id="rlist"></div>
 </section>
 
+<section id="s-valigia">
+ <div class="card"><h2>Valigia</h2><div class="bar2"><i id="packbar"></i></div><p class="mut" id="packtxt" style="margin:6px 0 0"></p>
+ <div class="row" style="margin-top:10px"><button class="s" id="packopen">Apri tutte</button><button class="s" id="packreset">Azzera spunte</button></div></div>
+ <div id="pack"></div>
+ <div class="card"><h2>Da fare prima di partire</h2><div id="chk"></div></div>
+</section>
+
 <section id="s-utile">
+ <div class="card"><h2>📂 Documenti condivisi</h2><p class="mut" style="margin-top:-4px">Biglietti, conferme e prenotazioni nella cartella Drive di famiglia (privata).</p><a class="b" target="_blank" rel="noopener" href="https://drive.google.com/drive/folders/1-4cfN5plPH-I56ngegRi2WCqAXAGODl5">Apri la cartella su Drive</a></div>
+ <div class="card"><h2>📎 I miei PDF e biglietti</h2><p class="mut" style="margin-top:-4px">Restano salvati solo su questo telefono e si aprono anche senza rete. Non caricarli su GitHub: il sito è pubblico.</p>
+  <div class="row"><select id="fcat"><option>✈️ Voli</option><option>🚗 Noleggio</option><option>🅿️ Parcheggio</option><option>🛏️ Alloggi</option><option>🎟️ Ingressi</option><option>📄 Altro</option></select><label class="b" for="fin" style="cursor:pointer">＋ Aggiungi file</label><input type="file" id="fin" accept="application/pdf,image/*" multiple hidden></div>
+  <div id="files" style="margin-top:8px"></div></div>
  <div class="card"><h2>Documenti e prenotazioni</h2><div id="docs"></div></div>
  <div class="card"><h2>Spese del viaggio</h2><div id="spese"></div></div>
  <div class="card"><h2>Aspetto</h2><div class="row"><span class="mut" style="flex:1 1 100%">Tema</span><button class="s" data-th="auto">Automatico (notte dopo il tramonto)</button><button class="s" data-th="light">Chiaro</button><button class="s" data-th="dark">Scuro</button></div>
@@ -134,11 +154,10 @@ input,select{font:inherit;padding:9px;border-radius:10px;border:1px solid var(--
  <div class="card"><h2>Traffico e allerte in tempo reale</h2><div class="row"><a class="b s" target="_blank" rel="noopener" href="https://www.waze.com/live-map">🚦 Waze</a><a class="b s" target="_blank" rel="noopener" href="https://www.bison-fute.gouv.fr/">🛣️ Bison Futé</a><a class="b s" target="_blank" rel="noopener" href="https://vigilance.meteofrance.fr/">⚠️ Allerte meteo</a><a class="b s" target="_blank" rel="noopener" href="https://www.windy.com/">🌬️ Windy</a></div></div>
  <div class="card"><h2>Pedaggi, guida, rifornimenti</h2><ul><li>A13 Parigi–Rouen–Caen e A11 Nantes–Parigi: a pagamento. A84 Caen–Rennes e N137 Rennes–Nantes: gratuite.</li><li>Pont de Normandie: a pagamento (pochi euro, verifica al casello).</li><li>Con pioggia: autostrada 110 km/h, extraurbane 80 km/h; fari accesi.</li><li>25 dic e 1 gen molti distributori chiusi: parti con mezzo serbatoio. Supermercati più economici dell'autostrada.</li><li>ZFE a Rouen, Rennes e Nantes: regole cambiate nel 2025, ricontrolla se serve il Crit'Air.</li></ul><div class="row" style="margin-top:10px"><a class="b s" target="_blank" rel="noopener" href="https://www.viamichelin.it/web/Itinerari">Costi pedaggi</a><a class="b s" target="_blank" rel="noopener" href="https://www.prix-carburants.gouv.fr/">Prezzi carburante</a></div></div>
  <div class="card"><h2>Emergenze</h2><div class="row"><a class="b" style="background:var(--bad)" href="tel:112">📞 112</a><span class="mut">Numero unico europeo. In autostrada: colonnine arancioni SOS.</span></div></div>
- <div class="card"><h2>Prima di partire</h2><div id="chk"></div></div>
  <p class="mut">Meteo: Open-Meteo · Luoghi: OpenStreetMap · Percorsi: OSRM · Foto: Wikimedia Commons. Meteo aggiornato <span id="upd">—</span>.</p>
 </section>
 
-<nav><div class="in"><button class="on" data-t="oggi"><span>🌤️</span>Oggi</button><button data-t="mappa"><span>🗺️</span>Mappa</button><button data-t="tappe"><span>📅</span>Tappe</button><button data-t="cene"><span>🍽️</span>Cene</button><button data-t="utile"><span>🧰</span>Utile</button></div></nav>
+<nav><div class="in"><button class="on" data-t="oggi"><span>🌤️</span>Oggi</button><button data-t="mappa"><span>🗺️</span>Mappa</button><button data-t="tappe"><span>📅</span>Tappe</button><button data-t="cene"><span>🍽️</span>Cene</button><button data-t="valigia"><span>🧳</span>Valigia</button><button data-t="utile"><span>🧰</span>Utile</button></div></nav>
 </div>
 
 <div id="drive" hidden>
@@ -517,6 +536,37 @@ function docs(){
   $('docs').innerHTML=o;DOCF.forEach(function(f){$('doc_'+f[0]).oninput=function(){v[f[0]]=this.value;save('docs',v)}});
 }
 
+// ---------- File (IndexedDB)
+var fdb=null;
+function dbOpen(){return new Promise(function(res,rej){if(fdb)return res(fdb);var r=indexedDB.open('viaggio-file',1);r.onupgradeneeded=function(){r.result.createObjectStore('f',{keyPath:'id'})};r.onsuccess=function(){fdb=r.result;res(fdb)};r.onerror=function(){rej(r.error)}})}
+function dbAll(){return dbOpen().then(function(d){return new Promise(function(res){var q=d.transaction('f').objectStore('f').getAll();q.onsuccess=function(){res(q.result||[])};q.onerror=function(){res([])}})})}
+function dbPut(o){return dbOpen().then(function(d){return new Promise(function(res,rej){var t=d.transaction('f','readwrite');t.objectStore('f').put(o);t.oncomplete=res;t.onerror=function(){rej(t.error)}})})}
+function dbDel(id){return dbOpen().then(function(d){return new Promise(function(res){var t=d.transaction('f','readwrite');t.objectStore('f').delete(id);t.oncomplete=res})})}
+var CATO=['✈️ Voli','🚗 Noleggio','🅿️ Parcheggio','🛏️ Alloggi','🎟️ Ingressi','📄 Altro'];
+function files(){
+  if(!window.indexedDB){$('files').textContent='Questo browser non permette di salvare file.';return}
+  dbAll().then(function(L){var b=$('files');b.innerHTML='';
+    if(!L.length){b.innerHTML='<p class="mut">Nessun file ancora. Scegli la categoria e premi «Aggiungi file».</p>';return}
+    CATO.forEach(function(cat){var g=L.filter(function(f){return f.cat===cat});if(!g.length)return;var h=document.createElement('h3');h.textContent=cat;b.appendChild(h);
+      g.sort(function(a,b){return a.t-b.t}).forEach(function(f){var row=document.createElement('div');row.className='li';
+        var l=document.createElement('div');l.style.minWidth='0';var n=document.createElement('div');n.textContent=f.name;n.style.overflowWrap='anywhere';var m=document.createElement('div');m.className='mut';m.textContent=(f.size/1024<1024?Math.max(1,Math.round(f.size/1024))+' KB':(f.size/1048576).toFixed(1)+' MB');l.appendChild(n);l.appendChild(m);
+        var r=document.createElement('div');r.className='row';r.style.flexWrap='nowrap';
+        var o=document.createElement('button');o.textContent='Apri';o.onclick=function(){openFile(f)};
+        var x=document.createElement('button');x.className='s';x.textContent='×';x.setAttribute('aria-label','Elimina '+f.name);
+        x.onclick=function(){if(x.dataset.sure){dbDel(f.id).then(files)}else{x.dataset.sure=1;x.textContent='Elimina?';setTimeout(function(){delete x.dataset.sure;x.textContent='×'},3000)}};
+        r.appendChild(o);r.appendChild(x);row.appendChild(l);row.appendChild(r);b.appendChild(row)})})});
+}
+function openFile(f){
+  var u=URL.createObjectURL(f.blob);
+  if(/^image\//.test(f.type)){var w=window.open(u,'_blank');if(!w)location.href=u;return}
+  var a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener';
+  if(/Android/i.test(navigator.userAgent))a.download=f.name;
+  document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},60000);
+}
+$('fin').onchange=function(){var fs=[].slice.call(this.files),cat=$('fcat').value;
+  try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+  Promise.all(fs.map(function(f,i){return dbPut({id:Date.now()+'_'+i,name:f.name,type:f.type,size:f.size,cat:cat,t:Date.now()+i,blob:f})})).then(files).catch(function(){$('files').textContent='Salvataggio non riuscito: spazio insufficiente?'});this.value=''};
+
 // ---------- Spese
 var SCAT=['⛽ Carburante','🛣️ Pedaggi','🅿️ Parcheggi','🍽️ Cibo','🎟️ Ingressi','🛍️ Altro'];
 function spese(){
@@ -529,6 +579,27 @@ function spese(){
   $('spese').querySelectorAll('[data-id]').forEach(function(b){b.onclick=function(){S=S.filter(function(x){return String(x.t)!==b.dataset.id});save('spese',S);spese()}});
 }
 
+// ---------- Valigia
+var PK=load('pack')||PACK.map(function(s){return{t:s[0],items:s[1].map(function(t){return{t:t,c:false}})}});var pkOpen=load('packopen')||{};
+function pack(){
+  var b=$('pack'),tot=0,done=0;b.innerHTML='';
+  PK.forEach(function(sec,si){
+    var n=sec.items.length,d=sec.items.filter(function(x){return x.c}).length;tot+=n;done+=d;
+    var det=document.createElement('details');det.className='pk';if(pkOpen[si])det.open=true;
+    det.ontoggle=function(){pkOpen[si]=det.open;save('packopen',pkOpen)};
+    var sm=document.createElement('summary');var tt=document.createElement('span');tt.textContent=sec.t;var cn=document.createElement('span');cn.className='cnt'+(n&&d===n?' ok':'');cn.textContent=d+'/'+n;sm.appendChild(tt);sm.appendChild(cn);det.appendChild(sm);
+    sec.items.forEach(function(it,ii){var l=document.createElement('label');l.className='c'+(it.c?' done':'');var c=document.createElement('input');c.type='checkbox';c.checked=!!it.c;
+      c.onchange=function(){it.c=c.checked;save('pack',PK);pack()};var sp=document.createElement('span');sp.textContent=it.t;
+      var x=document.createElement('button');x.className='s';x.textContent='×';x.setAttribute('aria-label','Elimina');x.style.padding='0 10px';x.onclick=function(e){e.preventDefault();sec.items.splice(ii,1);save('pack',PK);pack()};
+      l.appendChild(c);l.appendChild(sp);l.appendChild(x);det.appendChild(l)});
+    var f=document.createElement('div');f.className='row';f.style.marginTop='6px';var inp=document.createElement('input');inp.placeholder='Aggiungi a questa sezione';inp.style.flex='1';inp.id='pkin'+si;var ad=document.createElement('button');ad.textContent='Aggiungi';
+    ad.onclick=function(){var v=inp.value.trim();if(!v)return;sec.items.push({t:v,c:false});pkOpen[si]=true;save('packopen',pkOpen);save('pack',PK);pack()};
+    inp.onkeydown=function(e){if(e.key==='Enter')ad.onclick()};f.appendChild(inp);f.appendChild(ad);det.appendChild(f);b.appendChild(det)});
+  $('packbar').style.width=(tot?done/tot*100:0)+'%';$('packtxt').textContent=done+' su '+tot+' cose pronte'+(tot&&done===tot?' · tutto in valigia!':'');
+}
+$('packopen').onclick=function(){var all=PK.every(function(_,i){return pkOpen[i]});PK.forEach(function(_,i){pkOpen[i]=!all});save('packopen',pkOpen);pack();this.textContent=all?'Apri tutte':'Chiudi tutte'};
+$('packreset').onclick=function(){PK.forEach(function(s){s.items.forEach(function(it){it.c=false})});save('pack',PK);pack()};
+
 // ---------- Checklist
 var DEF=['Gomme invernali o quattro stagioni (consigliate, qui non obbligatorie)','Seggiolino per Giulio','Giubbotto catarifrangente e triangolo','Liquido lavavetri antigelo e raschietto','Carta contactless per pedaggi e distributori','Pieno prima del 25 dicembre e del 1 gennaio','Documenti, tessera sanitaria, contratto noleggio','Prolungare il parcheggio ParkinGO oltre le 19:30 del 2/1','Prenotare il 31 sera a Nantes (Chez Maman: 02 51 72 20 63)','Prenotare lo slot delle Machines de l\'Île'];
 var CK=load('chk2')||DEF.map(function(t){return{t:t,c:false}});
@@ -539,7 +610,7 @@ function ck(){var b=$('chk');b.innerHTML='';CK.forEach(function(it,i){var l=docu
 
 // ---------- Avvio
 if(/netlify\.app$/.test(location.hostname))document.documentElement.classList.add('nfy');
-applyTheme();header();setPlace();days();tides();routes();drawRibbon();drawDetail();drawRest();docs();spese();ck();kid();
+applyTheme();header();setPlace();days();tides();routes();drawRibbon();drawDetail();drawRest();docs();files();spese();ck();pack();kid();
 $('gps').onclick=function(){gps(function(){kid();if(map)me()})};
 var last=Date.now();document.addEventListener('visibilitychange',function(){if(!document.hidden){header();applyTheme();kid();if(Date.now()-last>10*60000){last=Date.now();setPlace();days();roadCard()}}});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});

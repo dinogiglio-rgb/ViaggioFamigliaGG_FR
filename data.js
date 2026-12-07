@@ -37,3 +37,14 @@ var DAYS=[
  prog:[['9:30','Partenza da Nantes'],['entro 14:00','Riconsegna auto a Orly'],['16:55','Volo Transavia TO3818'],['19:25','Atterraggio a Palermo']],
  pl:[],tip:'Pieno prima della riconsegna, se previsto dal contratto.',volo:1,lunga:1}];
 var CITY={Rouen:[49.44,1.10],Honfleur:[49.42,0.23],'Saint-Malo':[48.65,-2.03],Rennes:[48.11,-1.68],Nantes:[47.22,-1.55],Orly:[48.73,2.38]};
+// Valigia: sezioni predefinite (modificabili nell'app)
+var PACK=[
+['🪪 Documenti',['Carta d\'identità valida per l\'espatrio (adulti)','Carta d\'identità di Giulio valida per l\'espatrio','Patente di guida di chi guida','Tessere sanitarie (TEAM sul retro)','Carte d\'imbarco Transavia (andata e ritorno)','Conferma noleggio auto','Conferma parcheggio ParkinGO','Conferme alloggi (Rouen, Honfleur, Saint-Malo, Rennes, Nantes)','Assicurazione viaggio, se fatta']],
+['💳 Soldi e carte',['Carta di credito intestata a chi guida (cauzione del noleggio)','Seconda carta di riserva','Un po\' di contanti in euro','Avvisare la banca del viaggio, se serve']],
+['🧥 Vestiti adulti (freddo, pioggia, vento)',['Giacca impermeabile e calda','Pile o maglione (2)','Maglie termiche','Pantaloni (3)','Scarpe impermeabili comode','Calze di lana','Berretto, sciarpa, guanti','Ombrello compatto','Pigiama','Un vestito per San Silvestro']],
+['🧒 Giulio',['Giubbotto impermeabile caldo','Tuta da pioggia o pantaloni impermeabili','Stivaletti di gomma (spiaggia e Mont-Saint-Michel)','Berretto, guanti, sciarpa','Cambi completi (uno sempre in auto)','Pigiama','Pupazzo o coperta per dormire','Macchinine per le attese','Libri, colori, quaderno','Tablet con cartoni scaricati e cuffie','Vestito per San Silvestro']],
+['💊 Salute e igiene',['Farmaci abituali di tutti','Farmaci per bambini consigliati dal pediatra','Termometro','Cerotti e disinfettante','Sacchetti e salviette per il mal d\'auto','Salviette umidificate','Crema per mani e labbra (vento)','Spazzolini, dentifricio, shampoo piccoli']],
+['🔌 Tecnologia',['Caricabatterie dei telefoni','Power bank','Cavo USB per l\'auto e Android Auto','Supporto telefono per l\'auto','Adattatore per prese francesi (spine italiane a 3 poli)','App del viaggio installata e aperta una volta col Wi-Fi','Mappe offline scaricate in Google Maps']],
+['🚗 In auto',['Snack e borraccia','Sacchetto per i rifiuti','Coperta piccola','Kit giochi da viaggio per Giulio','Musica e audiolibri scaricati']],
+['✈️ Bagaglio a mano',['Documenti e carte d\'imbarco','Liquidi in contenitori piccoli, nel sacchetto trasparente','Farmaci','Caricabatterie e power bank (vanno nel bagaglio a mano)','Cambio per Giulio','Snack per il volo']],
+['🏠 Prima di uscire di casa',['Chiudere gas e acqua','Staccare le prese','Svuotare il frigo','Chiudere finestre e tapparelle','Buttare la spazzatura','Lasciare le chiavi a qualcuno di fiducia, se serve','Partire per il parcheggio ParkinGO entro le 9:00 del 23']]];
