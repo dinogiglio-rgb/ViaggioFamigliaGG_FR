@@ -189,7 +189,7 @@ function tile(l,b,s){return '<div class="tile"><small>'+l+'</small><b>'+b+'</b><
 function gmDir(pts){var o=pts[0],d=pts[pts.length-1],w=pts.slice(1,-1);return 'https://www.google.com/maps/dir/?api=1&travelmode=driving&origin='+o[0]+','+o[1]+'&destination='+d[0]+','+d[1]+(w.length?'&waypoints='+encodeURIComponent(w.map(function(p){return p[0]+','+p[1]}).join('|')):'')}
 function gmTo(p){return 'https://www.google.com/maps/dir/?api=1&travelmode=driving&destination='+p[0]+','+p[1]}
 function gmQ(q){return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q)}
-var pos=load('pos'),place=null,DAILY=load('days')||{},ROUTES=load('routes2')||{},TIDE=load('tide')||{},WX=null,selDay=null,map=null,layers={};
+var pos=load('pos'),place=null,DAILY=load('days')||{},ROUTES=load('routes3')||{},TIDE=load('tide')||{},WX=null,selDay=null,map=null,layers={};
 function today(){return iso(new Date())}
 function dayOf(d){return DAYS.filter(function(x){return x.d===d})[0]||null}
 function todayDay(){return dayOf(today())}
@@ -315,7 +315,7 @@ function routes(){
     var pts=d.wp.map(function(k){return P[k]});
     fetch('https://router.project-osrm.org/route/v1/driving/'+pts.map(function(p){return p[1]+','+p[0]}).join(';')+'?overview=full&geometries=geojson').then(function(r){return r.json()}).then(function(j){
       if(j.routes&&j.routes[0]){var g=j.routes[0].geometry.coordinates,step=Math.max(1,Math.floor(g.length/600)),gg=g.filter(function(_,i){return i%step===0||i===g.length-1});
-        ROUTES[d.d]={legs:j.routes[0].legs.map(function(l){return{distance:l.distance,duration:l.duration}}),geo:gg};save('routes2',ROUTES)}
+        ROUTES[d.d]={legs:j.routes[0].legs.map(function(l){return{distance:l.distance,duration:l.duration}}),geo:gg};save('routes3',ROUTES)}
       setTimeout(next,400)}).catch(function(){setTimeout(next,400)})})();
   afterRoutes();
 }
@@ -368,7 +368,7 @@ function kid(){
     if(now<a){var dd=Math.ceil((a-now)/86400000);pct=0;msg='Mancano '+dd+' nanne alla partenza!'}
     else if(td){pct=td.n/11;msg='Giorno '+td.n+' di 11: '+td.t}else{pct=1;msg='Viaggio finito: bravissimo!'}}
   o+='<div class="road"><span class="car" style="left:'+(6+pct*84)+'%">🚗</span><span class="flag">🏁</span></div><div class="msg">'+esc(msg)+'</div>';
-  o+='<p style="margin:10px 0 0;font-weight:600">In arrivo: 🐟 sottomarino Nautibus all\'acquario (28 dic) · 🏁 18 Formula 1 al Manoir de l\'Automobile (31 dic) · 🐘 le Machines de l\'Île (1 gen)</p>';
+  o+='<p style="margin:10px 0 0;font-weight:600">In arrivo: 🐟 sottomarino Nautibus all\'acquario (28 dic) · 🏁 18 Formula 1 al Manoir de l\'Automobile (31 dic) · 🐘 le Machines de l\'Île (31 dic, ore 15:20)</p>';
   $('kid').innerHTML=o;
 }
 
@@ -456,7 +456,7 @@ function drawRoutes(){
   DAYS.forEach(function(d){if(!d.wp)return;var R=ROUTES[d.d],pts=R?R.geo.map(function(c){return[c[1],c[0]]}):d.wp.map(function(k){return[P[k][0],P[k][1]]});all=all.concat(pts);
     L.polyline(pts,{color:'#0b6e8a',weight:5,opacity:.8}).addTo(layers.route).bindPopup('Giorno '+d.n+': '+esc(d.t));
     rests(d).forEach(function(r){L.marker([r.la,r.lo],{icon:L.divIcon({className:'',html:'<div class="mk p">☕</div>',iconSize:[0,0]})}).addTo(layers.route).bindPopup('Pausa dopo '+hm(r.min*60)+' ('+esc(d.t)+')<br><a target="_blank" rel="noopener" href="https://www.google.com/maps/search/aire+de+repos/@'+r.la+','+r.lo+',12z">Aree di sosta qui</a>')})});
-  ['etretat','arromanches','bayeux','msm','dinan','cancale','fougeres','vitre','loheac'].forEach(function(k){L.circleMarker([P[k][0],P[k][1]],{radius:6,color:'#fff',weight:2,fillColor:'#e08a00',fillOpacity:1}).addTo(layers.route).bindTooltip(esc(P[k][2].replace(/ \(.*\)/,'')),{direction:'top'})});
+  ['etretat','arromanches','bayeux','msm','dinan','cancale','fougeres','vitre','loheac','machines'].forEach(function(k){L.circleMarker([P[k][0],P[k][1]],{radius:6,color:'#fff',weight:2,fillColor:'#e08a00',fillOpacity:1}).addTo(layers.route).bindTooltip(esc(P[k][2].replace(/ \(.*\)/,'')),{direction:'top'})});
   if(all.length)map.fitBounds(L.latLngBounds(all),{padding:[20,20]});
 }
 function focusDay(d){if(!map)return;var R=ROUTES[d.d];if(R)map.fitBounds(L.latLngBounds(R.geo.map(function(c){return[c[1],c[0]]})),{padding:[20,20]});else map.setView(CITY[d.c],11)}
@@ -569,14 +569,20 @@ $('fin').onchange=function(){var fs=[].slice.call(this.files),cat=$('fcat').valu
   Promise.all(fs.map(function(f,i){return dbPut({id:Date.now()+'_'+i,name:f.name,type:f.type,size:f.size,cat:cat,t:Date.now()+i,blob:f})})).then(files).catch(function(){$('files').textContent='Salvataggio non riuscito: spazio insufficiente?'});this.value=''};
 
 // ---------- Spese
-var SCAT=['⛽ Carburante','🛣️ Pedaggi','🅿️ Parcheggi','🍽️ Cibo','🎟️ Ingressi','🛍️ Altro'];
+var SCAT=['✈️ Voli','🛏️ Alloggi','🚗 Noleggio','⛽ Carburante','🛣️ Pedaggi','🅿️ Parcheggi','🍽️ Cibo','🎟️ Ingressi','🛍️ Altro'],WHO=['Dino','Adriana'];
+function eur(v){return v.toFixed(2).replace('.',',')+' €'}
 function spese(){
-  var S=load('spese')||[],tot=S.reduce(function(a,x){return a+x.v},0),by={};S.forEach(function(x){by[x.c]=(by[x.c]||0)+x.v});var mx=Math.max.apply(0,[1].concat(Object.keys(by).map(function(k){return by[k]})));
-  var o='<div class="row"><select id="sc">'+SCAT.map(function(c){return '<option>'+c+'</option>'}).join('')+'</select><input id="sv" type="number" inputmode="decimal" step="0.01" placeholder="€" style="width:90px"><input id="sn" placeholder="nota (facoltativa)" style="flex:1"><button id="sadd">Aggiungi</button></div>';
-  o+='<div class="big" style="margin:14px 0 6px">Totale: '+tot.toFixed(2).replace('.',',')+' €</div><div class="bars">'+SCAT.filter(function(c){return by[c]}).map(function(c){return '<div><span>'+c+'</span><i style="width:'+(by[c]/mx*100)+'%"></i><b style="text-align:right">'+by[c].toFixed(0)+' €</b></div>'}).join('')+'</div>';
-  o+=S.slice().reverse().slice(0,30).map(function(x){return '<div class="li"><div>'+esc(x.c)+' · <b>'+x.v.toFixed(2).replace('.',',')+' €</b><div class="mut">'+esc(new Date(x.t).toLocaleDateString('it-IT',{day:'numeric',month:'short'}))+(x.n?' · '+esc(x.n):'')+'</div></div><button class="s" data-id="'+x.t+'" aria-label="Elimina spesa">×</button></div>'}).join('');
+  var S=load('spese')||[],A=PRE.concat(S.map(function(x){return{c:x.c,n:x.n,v:x.v,p:x.p||'Dino',t:x.t}})),tot=0,by={},pp={Dino:0,Adriana:0};
+  A.forEach(function(x){tot+=x.v;by[x.c]=(by[x.c]||0)+x.v;pp[x.p]=(pp[x.p]||0)+x.v});
+  var mx=Math.max.apply(0,[1].concat(Object.keys(by).map(function(k){return by[k]})));
+  var o='<div class="tiles">'+tile('Totale viaggio',eur(tot),'prenotazioni + spese')+tile('Speso da Dino',eur(pp.Dino),tot?Math.round(pp.Dino/tot*100)+'% del totale':'')+tile('Speso da Adriana',eur(pp.Adriana),tot?Math.round(pp.Adriana/tot*100)+'% del totale':'')+'</div>';
+  o+='<h3>Aggiungi una spesa</h3><div class="row"><select id="sc">'+SCAT.map(function(c){return '<option>'+c+'</option>'}).join('')+'</select><select id="sp">'+WHO.map(function(w){return '<option>'+w+'</option>'}).join('')+'</select><input id="sv" type="number" inputmode="decimal" step="0.01" placeholder="€" style="width:90px"><input id="sn" placeholder="nota (facoltativa)" style="flex:1"><button id="sadd">Aggiungi</button></div>';
+  o+='<h3>Per categoria</h3><div class="bars">'+SCAT.filter(function(c){return by[c]}).map(function(c){return '<div><span>'+c+'</span><i style="width:'+(by[c]/mx*100)+'%"></i><b style="text-align:right">'+by[c].toFixed(0)+' €</b></div>'}).join('')+'</div>';
+  if(S.length){o+='<h3>Spese durante il viaggio</h3>'+S.slice().reverse().map(function(x){return '<div class="li"><div>'+esc(x.c)+' · <b>'+eur(x.v)+'</b><div class="mut">'+esc(new Date(x.t).toLocaleDateString('it-IT',{day:'numeric',month:'short'}))+' · pagato da '+esc(x.p||'Dino')+(x.n?' · '+esc(x.n):'')+'</div></div><button class="s" data-id="'+x.t+'" aria-label="Elimina spesa">×</button></div>'}).join('')}
+  o+='<h3>Già pagate prima della partenza</h3>'+PRE.map(function(x){return '<div class="li"><div>'+esc(x.c)+' · <b>'+eur(x.v)+'</b><div class="mut">'+esc(x.n)+' · pagato da '+x.p+'</div></div></div>'}).join('');
+  o+='<p class="mut">Da pagare ancora: il rialzo per Giulio (54 € al ritiro dell’auto) e il parcheggio dell’Adagio (38 € in hotel). Le spese aggiunte restano solo su questo telefono.</p>';
   $('spese').innerHTML=o;
-  $('sadd').onclick=function(){var v=parseFloat(String($('sv').value).replace(',','.'));if(!(v>0))return;S.push({t:Date.now(),c:$('sc').value,v:v,n:$('sn').value.trim()});save('spese',S);spese()};
+  $('sadd').onclick=function(){var v=parseFloat(String($('sv').value).replace(',','.'));if(!(v>0))return;S.push({t:Date.now(),c:$('sc').value,p:$('sp').value,v:v,n:$('sn').value.trim()});save('spese',S);spese()};
   $('spese').querySelectorAll('[data-id]').forEach(function(b){b.onclick=function(){S=S.filter(function(x){return String(x.t)!==b.dataset.id});save('spese',S);spese()}});
 }
 
@@ -603,9 +609,9 @@ $('packopen').onclick=function(){var all=PK.every(function(_,i){return pkOpen[i]
 $('packreset').onclick=function(){PK.forEach(function(s){s.items.forEach(function(it){it.c=false})});save('pack',PK);pack()};
 
 // ---------- Checklist
-var DEF=['Gomme invernali o quattro stagioni (consigliate, qui non obbligatorie)','Seggiolino per Giulio','Giubbotto catarifrangente e triangolo','Liquido lavavetri antigelo e raschietto','Carta contactless per pedaggi e distributori','Pieno prima del 25 dicembre e del 1 gennaio','Documenti, tessera sanitaria, contratto noleggio','Prenotare il 31 sera a Nantes (Chez Maman: 02 51 72 20 63)','Prenotare lo slot delle Machines de l\'Île','Check-in online andata: dal 22/12 alle 5:35 (30 ore prima)','Check-in online ritorno: dal 1/1 alle 10:55','Prenotare il parcheggio dell\'Adagio a Nantes (24 €/giorno)','Scegliere un parcheggio pubblico a Rennes vicino alla stazione','Avvisare ParkinGO al check-in: rientro dopo le 19:30'];
+var DEF=['Gomme invernali o quattro stagioni (consigliate, qui non obbligatorie)','Seggiolino per Giulio','Giubbotto catarifrangente e triangolo','Liquido lavavetri antigelo e raschietto','Carta contactless per pedaggi e distributori','Pieno prima del 25 dicembre e del 1 gennaio','Documenti, tessera sanitaria, contratto noleggio','Prenotare il 31 sera a Nantes (Chez Maman: 02 51 72 20 63)','Prenotare lo slot delle Machines de l\'Île','Check-in online andata: dal 22/12 alle 5:35 (30 ore prima)','Check-in online ritorno: dal 1/1 alle 10:55','Adagio Nantes: confermare il deposito bagagli dalle 14 del 31 (parcheggio prenotato)','Scegliere un parcheggio pubblico a Rennes vicino alla stazione','Avvisare ParkinGO al check-in: rientro dopo le 19:30','Stampare il tagliando del parcheggio Mont-Saint-Michel (P5, 27/12) da mettere sul parabrezza'];
 var CK=load('chk2')||DEF.map(function(t){return{t:t,c:false}});
-if((load('ckv')||1)<2){DEF.forEach(function(t){if(!CK.some(function(i){return i.t===t}))CK.push({t:t,c:false})});save('chk2',CK);save('ckv',2)}
+if((load('ckv')||1)<4){DEF.forEach(function(t){if(!CK.some(function(i){return i.t===t}))CK.push({t:t,c:false})});save('chk2',CK);save('ckv',4)}
 function ck(){var b=$('chk');b.innerHTML='';CK.forEach(function(it,i){var l=document.createElement('label');l.className='c';var c=document.createElement('input');c.type='checkbox';c.checked=!!it.c;c.onchange=function(){it.c=c.checked;save('chk2',CK)};var sp=document.createElement('span');sp.textContent=it.t;sp.style.flex='1';var x=document.createElement('button');x.className='s';x.textContent='×';x.setAttribute('aria-label','Elimina');x.style.padding='0 10px';x.onclick=function(e){e.preventDefault();CK.splice(i,1);save('chk2',CK);ck()};l.appendChild(c);l.appendChild(sp);l.appendChild(x);b.appendChild(l)});
   var f=document.createElement('div');f.className='row';f.style.marginTop='8px';f.innerHTML='<input id="newck" placeholder="Aggiungi una voce" style="flex:1"><button id="addck">Aggiungi</button><button class="s" id="rstck">Azzera spunte</button>';b.appendChild(f);
   $('addck').onclick=function(){var v=$('newck').value.trim();if(!v)return;CK.push({t:v,c:false});save('chk2',CK);ck()};
