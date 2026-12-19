@@ -529,7 +529,7 @@ function driveWx(){
 // ---------- Documenti
 var DOCF=[['nol','Numero noleggio','numero di conferma Thrifty'],['pnr','Codice volo','codice prenotazione Transavia'],['ass','Assicurazione','polizza e numero assistenza'],['note','Altro','']];
 function docs(){
-  var v=load('docs')||{},o='<h3 style="margin-top:0">✈️ Voli Transavia</h3><dl class="doc"><dt>Andata</dt><dd>TO3811 · mer 23/12 · Palermo 11:35 → Orly 14:10</dd><dt>Ritorno</dt><dd>TO3818 · sab 2/1 · Orly 16:55 → Palermo 19:25</dd></dl>';
+  var v=load('docs')||{},o='<h3 style="margin-top:0">✈️ Voli Transavia</h3><dl class="doc"><dt>Andata</dt><dd>TO3811 · mer 23/12 · Palermo 11:35 → Orly 14:10</dd><dt>Ritorno</dt><dd>TO3818 · sab 2/1 · Orly 16:55 → Palermo 19:25</dd><dt>Bagagli</dt><dd>Dino: 1 valigia in stiva 20 kg + zainetto 40×30×20<br>Adriana: trolley + borsa in cabina (10 kg in tutto), imbarco prioritario<br>Giulio: zainetto 40×30×20</dd></dl><p style="font-size:.85em;opacity:.8">Codice di prenotazione: nella presentazione e nella cartella Drive (Voli).</p>';
   o+='<h3>🚗 Noleggio auto</h3><dl class="doc"><dt>Chi</dt><dd>Thrifty, aeroporto di Orly (al terminal)</dd><dt>Auto</dt><dd>Renault Clio o simile, cambio manuale</dd><dt>Ritiro</dt><dd>mer 23/12 dalle 15:00</dd><dt>Riconsegna</dt><dd>sab 2/1 entro le 15:00, serbatoio allo stesso livello</dd><dt>Cauzione</dt><dd>750 € su carta di credito fisica di Orlando, con PIN</dd><dt>Telefono</dt><dd><a href="tel:+33825889265" style="color:var(--acc)">+33 825 889 265</a></dd></dl><p class="mut">Numeri di prenotazione e voucher: nella cartella Drive.</p>';
   o+='<h3>🅿️ Parcheggio a Palermo</h3><dl class="doc"><dt>Dove</dt><dd>GO1 ParkinGO Palermo (scoperto), Via Agnelleria snc, 90044 Carini (PA)</dd><dt>Quando</dt><dd>23/12 ore 09:00 → 2/1 ore 19:30</dd><dt>Contatti</dt><dd><a href="tel:+393783054440" style="color:var(--acc)">378 305 4440</a> · palermoGO1@parkingo.com</dd></dl><p class="warnt">⚠ Il volo atterra alle 19:25: al check-in chiedi di spostare l’uscita (si può fare in parcheggio). Al rientro chiama la navetta con il numero sul foglietto.</p>';
   o+='<h3>🛏️ Alloggi</h3>'+Object.keys(HOTEL).map(function(c){var h=HOTEL[c];return '<div class="li"><div><b>'+esc(c)+'</b> · '+esc(h.n)+'<div class="mut">'+esc(h.a)+(h.tel?' · '+esc(h.tel):'')+'<br>'+esc(h.note)+'</div></div><a target="_blank" rel="noopener" href="'+gmQ(h.gps||h.a)+'">Vai</a></div>'}).join('');
@@ -588,7 +588,7 @@ function spese(){
 
 // ---------- Valigia
 var PK=load('pack')||PACK.map(function(s){return{t:s[0],items:s[1].map(function(t){return{t:t,c:false}})}});
-if((load('packv')||1)<PACKV){PACK.forEach(function(d){var sec=PK.filter(function(x){return x.t===d[0]})[0];if(!sec){PK.push({t:d[0],items:d[1].map(function(t){return{t:t,c:false}})});return}d[1].forEach(function(t){if(!sec.items.some(function(i){return i.t===t}))sec.items.push({t:t,c:false})})});save('pack',PK);save('packv',PACKV)}var pkOpen=load('packopen')||{};
+if((load('packv')||1)<PACKV){PK.forEach(function(s){s.items=s.items.filter(function(i){return i.t.indexOf('Ogni bagaglio a mano entro')!==0})});PACK.forEach(function(d){var sec=PK.filter(function(x){return x.t===d[0]})[0];if(!sec){PK.push({t:d[0],items:d[1].map(function(t){return{t:t,c:false}})});return}d[1].forEach(function(t){if(!sec.items.some(function(i){return i.t===t}))sec.items.push({t:t,c:false})})});save('pack',PK);save('packv',PACKV)}var pkOpen=load('packopen')||{};
 function pack(){
   var b=$('pack'),tot=0,done=0;b.innerHTML='';
   PK.forEach(function(sec,si){

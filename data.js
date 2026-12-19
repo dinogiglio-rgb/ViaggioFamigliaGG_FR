@@ -38,7 +38,7 @@ var DAYS=[
  pl:[],tip:'Riconsegna Thrifty entro le 15:00 (meglio 14:00) con il serbatoio allo stesso livello del ritiro, altrimenti costo del carburante più 15 €. Al rientro a Palermo chiamare la navetta ParkinGO (numero sul foglietto).',volo:1,lunga:1}];
 var CITY={Rouen:[49.44,1.10],Honfleur:[49.42,0.23],'Saint-Malo':[48.65,-2.03],Rennes:[48.11,-1.68],Nantes:[47.22,-1.55],Orly:[48.73,2.38]};
 // Valigia: sezioni predefinite (modificabili nell'app)
-var PACKV=2;
+var PACKV=3;
 var PACK=[
 ['🪪 Documenti',['Carta d\'identità valida per l\'espatrio (adulti)','Carta d\'identità di Giulio valida per l\'espatrio','Patente di guida di chi guida','Tessere sanitarie (TEAM sul retro)','Carte d\'imbarco Transavia (andata e ritorno)','Conferma noleggio auto','Conferma parcheggio ParkinGO','Conferme alloggi (Rouen, Honfleur, Saint-Malo, Rennes, Nantes)','Assicurazione viaggio, se fatta']],
 ['💳 Soldi e carte',['Carta di credito intestata a chi guida (cauzione del noleggio)','Carta di credito FISICA di Orlando con PIN, abilitata all\'estero (cauzioni: Thrifty 750 €, Kyriad 150 €)','Seconda carta di riserva','Un po\' di contanti in euro','Avvisare la banca del viaggio, se serve']],
@@ -47,7 +47,7 @@ var PACK=[
 ['💊 Salute e igiene',['Farmaci abituali di tutti','Farmaci per bambini consigliati dal pediatra','Termometro','Cerotti e disinfettante','Sacchetti e salviette per il mal d\'auto','Salviette umidificate','Crema per mani e labbra (vento)','Spazzolini, dentifricio, shampoo piccoli']],
 ['🔌 Tecnologia',['Caricabatterie dei telefoni','Power bank','Cavo USB per l\'auto e Android Auto','Supporto telefono per l\'auto','Adattatore per prese francesi (spine italiane a 3 poli)','App del viaggio installata e aperta una volta col Wi-Fi','Mappe offline scaricate in Google Maps']],
 ['🚗 In auto',['Snack e borraccia','Sacchetto per i rifiuti','Coperta piccola','Kit giochi da viaggio per Giulio','Musica e audiolibri scaricati']],
-['✈️ Bagaglio a mano',['Documenti e carte d\'imbarco','Ogni bagaglio a mano entro 40×30×20 cm (sotto il sedile)','Liquidi in contenitori piccoli, nel sacchetto trasparente','Farmaci','Caricabatterie e power bank (vanno nel bagaglio a mano)','Cambio per Giulio','Snack per il volo']],
+['✈️ Bagaglio a mano',['Documenti e carte d\'imbarco','Dino e Giulio: zainetto entro 40×30×20 cm (sotto il sedile)','Adriana: trolley + borsa in cabina, 10 kg in tutto (ha l\'imbarco prioritario)','Valigia in stiva: una sola, max 20 kg, a nome di Dino (andata e ritorno)','Liquidi in contenitori piccoli, nel sacchetto trasparente','Farmaci','Caricabatterie e power bank (vanno nel bagaglio a mano)','Cambio per Giulio','Snack per il volo']],
 ['🏠 Prima di uscire di casa',['Chiudere gas e acqua','Staccare le prese','Svuotare il frigo','Chiudere finestre e tapparelle','Buttare la spazzatura','Lasciare le chiavi a qualcuno di fiducia, se serve','Partire per il parcheggio ParkinGO entro le 9:00 del 23']]];
 // Spese già pagate prima della partenza (tutte da Dino)
 var PRE=[
