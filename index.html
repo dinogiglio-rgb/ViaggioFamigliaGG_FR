@@ -101,6 +101,12 @@ details.pk label.c span{flex:1}details.pk label.c.done span{color:var(--mut);tex
 #drive .box{border:2px solid #2c3a46;border-radius:16px;padding:14px}
 #drive button,#drive a.b{font-size:20px;padding:16px;border-radius:16px}
 @media (prefers-reduced-motion:reduce){.road:before{animation:none}.road .car{transition:none}}
+
+.tr-b{display:flex;gap:10px}.tr-b button{flex:1;padding:18px 8px;font-size:16px;border-radius:16px;line-height:1.25}.tr-b button span{display:block;font-size:28px}
+.tr-b button.rec{background:var(--bad);animation:trp 1s infinite}@keyframes trp{50%{opacity:.65}}
+#trlog{display:flex;flex-direction:column;gap:10px}.tm{max-width:88%;padding:10px 12px;border-radius:14px;background:var(--chip)}.tm.me{align-self:flex-end;background:var(--acc);color:#fff}.tm.me .o{color:rgba(255,255,255,.8)}
+.tm .o{font-size:12.5px;color:var(--mut)}.tm .t{font-size:18px;font-weight:700;margin-top:2px}.tm button{margin-top:6px;padding:4px 10px;font-size:13px}
+.tr-i{display:flex;gap:8px}.tr-i input{flex:1;min-width:0;font:inherit;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--fg)}
 </style></head><body><div class="app">
 <header><div class="top"><h1>NORMANDIA · BRETAGNA</h1><div class="row"><button class="ic" id="drivebtn">🚗 Guida</button><button class="ic" id="gps">📍 GPS</button></div></div>
 <div class="where" id="where">—</div>
@@ -157,7 +163,18 @@ details.pk label.c span{flex:1}details.pk label.c.done span{color:var(--mut);tex
  <p class="mut">Meteo: Open-Meteo · Luoghi: OpenStreetMap · Percorsi: OSRM · Foto: Wikimedia Commons. Meteo aggiornato <span id="upd">—</span>.</p>
 </section>
 
-<nav><div class="in"><button class="on" data-t="oggi"><span>🌤️</span>Oggi</button><button data-t="mappa"><span>🗺️</span>Mappa</button><button data-t="tappe"><span>📅</span>Tappe</button><button data-t="cene"><span>🍽️</span>Cene</button><button data-t="valigia"><span>🧳</span>Valigia</button><button data-t="utile"><span>🧰</span>Utile</button></div></nav>
+<section id="s-parla">
+ <div class="card"><h2>🗣️ Traduttore vocale</h2>
+  <div class="row" style="margin-bottom:10px"><span class="mut" style="flex:1 1 100%">Lingua dell'altra persona:</span><button class="s" data-tl="fr">Francese</button><button class="s" data-tl="en">Inglese</button></div>
+  <div class="tr-b"><button id="trit"><span>🎙️</span>Parlo io<br><small>italiano</small></button><button id="trfr"><span>🎙️</span><b id="trol">Parla lui/lei</b><br><small id="trols">francese</small></button></div>
+  <p class="mut" id="trst" style="margin:10px 0 0">Tocca il microfono, parla, e la traduzione viene letta ad alta voce.</p>
+  <div class="tr-i" style="margin-top:10px"><input id="trin" placeholder="Oppure scrivi qui…" autocomplete="off"><button id="trsend">→</button></div>
+ </div>
+ <div id="trlog"></div>
+ <div class="card"><h2>Frasi utili</h2><div class="row" id="trph"></div><p class="mut" style="margin:8px 0 0">Funzionano anche senza rete: tocca per farle leggere.</p></div>
+</section>
+
+<nav><div class="in"><button class="on" data-t="oggi"><span>🌤️</span>Oggi</button><button data-t="mappa"><span>🗺️</span>Mappa</button><button data-t="tappe"><span>📅</span>Tappe</button><button data-t="cene"><span>🍽️</span>Cene</button><button data-t="valigia"><span>🧳</span>Valigia</button><button data-t="parla"><span>🗣️</span>Parla</button><button data-t="utile"><span>🧰</span>Utile</button></div></nav>
 </div>
 
 <div id="drive" hidden>
@@ -622,5 +639,38 @@ if(/netlify\.app$/.test(location.hostname))document.documentElement.classList.ad
 applyTheme();header();setPlace();days();tides();routes();drawRibbon();drawDetail();drawRest();docs();files();spese();ck();pack();kid();
 $('gps').onclick=function(){gps(function(){kid();if(map)me()})};
 var last=Date.now();document.addEventListener('visibilitychange',function(){if(!document.hidden){header();applyTheme();kid();if(Date.now()-last>10*60000){last=Date.now();setPlace();days();roadCard()}}});
+
+// ---------- Traduttore vocale
+(function(){
+var LG={fr:{n:'francese',s:'fr-FR',m:'fr'},en:{n:'inglese',s:'en-GB',m:'en'}},oth=load('trl')||'fr',busy=false,rec=null;
+var PH={fr:[['Buongiorno','Bonjour'],['Grazie mille','Merci beaucoup'],['Un tavolo per tre, per favore','Une table pour trois, s\'il vous plaît'],['Il conto, per favore','L\'addition, s\'il vous plaît'],['Non mangiamo formaggio','Nous ne mangeons pas de fromage'],['Dov\'è il bagno?','Où sont les toilettes ?'],['Parla inglese?','Parlez-vous anglais ?'],['Aiuto, mi serve un medico','À l\'aide, j\'ai besoin d\'un médecin'],['Dov\'è la farmacia?','Où est la pharmacie ?'],['Il pieno, per favore','Le plein, s\'il vous plaît']],
+ en:[['Buongiorno','Good morning'],['Grazie mille','Thank you very much'],['Un tavolo per tre, per favore','A table for three, please'],['Il conto, per favore','The bill, please'],['Non mangiamo formaggio','We don\'t eat cheese'],['Dov\'è il bagno?','Where is the bathroom?'],['Aiuto, mi serve un medico','Help, I need a doctor'],['Dov\'è la farmacia?','Where is the pharmacy?']]};
+function say(t,l){if(!window.speechSynthesis)return;speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang=l;u.rate=.95;speechSynthesis.speak(u)}
+function st(t){$('trst').textContent=t}
+function setL(){oth=LG[oth]?oth:'fr';document.querySelectorAll('[data-tl]').forEach(function(b){b.className=b.dataset.tl===oth?'on':'s'});$('trols').textContent=LG[oth].n;
+ var h='';PH[oth].forEach(function(p,i){h+='<button class="s" data-pi="'+i+'">'+p[0]+'</button>'});$('trph').innerHTML=h;
+ $('trph').querySelectorAll('button').forEach(function(b){b.onclick=function(){var p=PH[oth][b.dataset.pi];add(true,p[0],p[1],LG[oth].s)}})}
+function add(me,orig,tr,lang){var d=document.createElement('div');d.className='tm'+(me?' me':'');var o=document.createElement('div');o.className='o';o.textContent=orig;var t=document.createElement('div');t.className='t';t.textContent=tr;var b=document.createElement('button');b.className='s';b.textContent='🔊 Riascolta';b.onclick=function(){say(tr,lang)};d.appendChild(o);d.appendChild(t);d.appendChild(b);var lg=$('trlog');lg.insertBefore(d,lg.firstChild);say(tr,lang)}
+function tx(text,from,to){return fetch('https://api.mymemory.translated.net/get?q='+encodeURIComponent(text.slice(0,480))+'&langpair='+from+'|'+to).then(function(r){return r.json()}).then(function(j){var t=j&&j.responseData&&j.responseData.translatedText;if(!t||j.responseStatus&&j.responseStatus!=200)throw new Error(j&&j.responseDetails||'err');var e=document.createElement('textarea');e.innerHTML=t;return e.value})}
+function go(text,itSpeaks){text=(text||'').trim();if(!text||busy)return;busy=true;st('Traduco…');
+ var o=LG[oth],from=itSpeaks?'it':o.m,to=itSpeaks?o.m:'it';
+ tx(text,from,to).then(function(t){add(itSpeaks,text,t,itSpeaks?o.s:'it-IT');st('Pronto.')}).catch(function(){st('Traduzione non riuscita: controlla la connessione (o il limite giornaliero del servizio gratuito).')}).then(function(){busy=false})}
+function listen(itSpeaks,btn){var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){st('Il riconoscimento vocale non è disponibile in questo browser: scrivi il testo qui sotto. Su iPhone usa Safari, su Android Chrome.');return}
+ if(rec){try{rec.stop()}catch(e){}return}
+ speechSynthesis&&speechSynthesis.cancel();
+ var r=new SR();rec=r;r.lang=itSpeaks?'it-IT':LG[oth].s;r.interimResults=false;r.maxAlternatives=1;btn.classList.add('rec');st('Ti ascolto… ('+(itSpeaks?'italiano':LG[oth].n)+')');
+ var got=false;
+ r.onresult=function(e){got=true;go(e.results[0][0].transcript,itSpeaks)};
+ r.onerror=function(e){st(e.error==='not-allowed'?'Permesso al microfono negato: abilitalo nelle impostazioni del browser.':e.error==='no-speech'?'Non ho sentito nulla, riprova.':'Errore microfono: '+e.error)};
+ r.onend=function(){btn.classList.remove('rec');rec=null;if(!got&&$('trst').textContent.indexOf('Ti ascolto')===0)st('Non ho sentito nulla, riprova.')};
+ try{r.start()}catch(e){rec=null;btn.classList.remove('rec')}}
+$('trit').onclick=function(){listen(true,$('trit'))};
+$('trfr').onclick=function(){listen(false,$('trfr'))};
+function sendTxt(){var v=$('trin').value;$('trin').value='';go(v,true)}
+$('trsend').onclick=sendTxt;$('trin').onkeydown=function(e){if(e.key==='Enter')sendTxt()};
+document.querySelectorAll('[data-tl]').forEach(function(b){b.onclick=function(){oth=b.dataset.tl;save('trl',oth);setL()}});
+setL();
+})();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});
 </script></body></html>
