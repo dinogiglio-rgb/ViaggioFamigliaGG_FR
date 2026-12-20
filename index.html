@@ -171,6 +171,8 @@ details.pk label.c span{flex:1}details.pk label.c.done span{color:var(--mut);tex
   <div class="tr-i" style="margin-top:10px"><input id="trin" placeholder="Oppure scrivi qui…" autocomplete="off"><button id="trsend">→</button></div>
  </div>
  <div id="trlog"></div>
+ <button class="s" id="trclr" hidden>🗑️ Cancella tutta la conversazione</button>
+ <div class="card"><h2>Limite giornaliero</h2><p class="mut" style="margin:0 0 8px">Il servizio gratuito traduce circa 5.000 caratteri al giorno (≈ 100 frasi brevi) per ogni connessione internet. Con un'email salgono a 50.000. Facoltativa: resta salvata solo su questo telefono e viene inviata solo al servizio di traduzione.</p><input id="tre" type="email" placeholder="la tua email (facoltativa)" style="width:100%"></div>
  <div class="card"><h2>Frasi utili</h2><div class="row" id="trph"></div><p class="mut" style="margin:8px 0 0">Funzionano anche senza rete: tocca per farle leggere.</p></div>
 </section>
 
@@ -650,8 +652,9 @@ function st(t){$('trst').textContent=t}
 function setL(){oth=LG[oth]?oth:'fr';document.querySelectorAll('[data-tl]').forEach(function(b){b.className=b.dataset.tl===oth?'on':'s'});$('trols').textContent=LG[oth].n;
  var h='';PH[oth].forEach(function(p,i){h+='<button class="s" data-pi="'+i+'">'+p[0]+'</button>'});$('trph').innerHTML=h;
  $('trph').querySelectorAll('button').forEach(function(b){b.onclick=function(){var p=PH[oth][b.dataset.pi];add(true,p[0],p[1],LG[oth].s)}})}
-function add(me,orig,tr,lang){var d=document.createElement('div');d.className='tm'+(me?' me':'');var o=document.createElement('div');o.className='o';o.textContent=orig;var t=document.createElement('div');t.className='t';t.textContent=tr;var b=document.createElement('button');b.className='s';b.textContent='🔊 Riascolta';b.onclick=function(){say(tr,lang)};d.appendChild(o);d.appendChild(t);d.appendChild(b);var lg=$('trlog');lg.insertBefore(d,lg.firstChild);say(tr,lang)}
-function tx(text,from,to){return fetch('https://api.mymemory.translated.net/get?q='+encodeURIComponent(text.slice(0,480))+'&langpair='+from+'|'+to).then(function(r){return r.json()}).then(function(j){var t=j&&j.responseData&&j.responseData.translatedText;if(!t||j.responseStatus&&j.responseStatus!=200)throw new Error(j&&j.responseDetails||'err');var e=document.createElement('textarea');e.innerHTML=t;return e.value})}
+function add(me,orig,tr,lang){var d=document.createElement('div');d.className='tm'+(me?' me':'');var o=document.createElement('div');o.className='o';o.textContent=orig;var t=document.createElement('div');t.className='t';t.textContent=tr;var b=document.createElement('button');b.className='s';b.textContent='🔊 Riascolta';b.onclick=function(){say(tr,lang)};var x=document.createElement('button');x.className='s';x.textContent='🗑️ Elimina';x.style.marginLeft='6px';x.onclick=function(){if(window.speechSynthesis)speechSynthesis.cancel();d.remove();clr()};d.appendChild(o);d.appendChild(t);d.appendChild(b);d.appendChild(x);var lg=$('trlog');lg.insertBefore(d,lg.firstChild);clr();say(tr,lang)}
+function clr(){$('trclr').hidden=!$('trlog').children.length}
+function tx(text,from,to){var em=(load('tre')||'').trim();return fetch('https://api.mymemory.translated.net/get?q='+encodeURIComponent(text.slice(0,480))+'&langpair='+from+'|'+to+(/^\S+@\S+\.\S+$/.test(em)?'&de='+encodeURIComponent(em):'')).then(function(r){return r.json()}).then(function(j){var t=j&&j.responseData&&j.responseData.translatedText;if(!t||j.responseStatus&&j.responseStatus!=200)throw new Error(j&&j.responseDetails||'err');var e=document.createElement('textarea');e.innerHTML=t;return e.value})}
 function go(text,itSpeaks){text=(text||'').trim();if(!text||busy)return;busy=true;st('Traduco…');
  var o=LG[oth],from=itSpeaks?'it':o.m,to=itSpeaks?o.m:'it';
  tx(text,from,to).then(function(t){add(itSpeaks,text,t,itSpeaks?o.s:'it-IT');st('Pronto.')}).catch(function(){st('Traduzione non riuscita: controlla la connessione (o il limite giornaliero del servizio gratuito).')}).then(function(){busy=false})}
@@ -670,6 +673,8 @@ $('trfr').onclick=function(){listen(false,$('trfr'))};
 function sendTxt(){var v=$('trin').value;$('trin').value='';go(v,true)}
 $('trsend').onclick=sendTxt;$('trin').onkeydown=function(e){if(e.key==='Enter')sendTxt()};
 document.querySelectorAll('[data-tl]').forEach(function(b){b.onclick=function(){oth=b.dataset.tl;save('trl',oth);setL()}});
+$('trclr').onclick=function(){if(this.dataset.sure){if(window.speechSynthesis)speechSynthesis.cancel();$('trlog').innerHTML='';clr();delete this.dataset.sure;this.textContent='🗑️ Cancella tutta la conversazione'}else{var b=this;b.dataset.sure=1;b.textContent='Tocca ancora per confermare';setTimeout(function(){if(b.dataset.sure){delete b.dataset.sure;b.textContent='🗑️ Cancella tutta la conversazione'}},3000)}};
+$('tre').value=load('tre')||'';$('tre').onchange=function(){save('tre',this.value.trim())};
 setL();
 })();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});
