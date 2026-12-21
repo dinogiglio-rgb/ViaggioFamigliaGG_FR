@@ -107,6 +107,10 @@ details.pk label.c span{flex:1}details.pk label.c.done span{color:var(--mut);tex
 #trlog{display:flex;flex-direction:column;gap:10px}.tm{max-width:88%;padding:10px 12px;border-radius:14px;background:var(--chip)}.tm.me{align-self:flex-end;background:var(--acc);color:#fff}.tm.me .o{color:rgba(255,255,255,.8)}
 .tm .o{font-size:12.5px;color:var(--mut)}.tm .t{font-size:18px;font-weight:700;margin-top:2px}.tm button{margin-top:6px;padding:4px 10px;font-size:13px}
 .tr-i{display:flex;gap:8px}.tr-i input{flex:1;min-width:0;font:inherit;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--fg)}
+
+.mcard .mb{border-top:1px solid var(--line);padding:10px 0}.mcard .mo{font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere}.mcard .mt{font-size:14px;color:var(--mut);margin-top:4px;white-space:pre-wrap}
+mark.r{background:#d64538;color:#fff;border-radius:4px;padding:0 3px}mark.o{background:#f2a93b;color:#000;border-radius:4px;padding:0 3px}mark.g{background:#2e9e6b;color:#fff;border-radius:4px;padding:0 3px}
+.msum{border-radius:12px;padding:10px 12px;font-weight:600;margin-bottom:6px}.msum.bad{background:#d64538;color:#fff}.msum.ok{background:var(--chip)}
 </style></head><body><div class="app">
 <header><div class="top"><h1>NORMANDIA · BRETAGNA</h1><div class="row"><button class="ic" id="drivebtn">🚗 Guida</button><button class="ic" id="gps">📍 GPS</button></div></div>
 <div class="where" id="where">—</div>
@@ -170,6 +174,11 @@ details.pk label.c span{flex:1}details.pk label.c.done span{color:var(--mut);tex
   <p class="mut" id="trst" style="margin:10px 0 0">Tocca il microfono, parla, e la traduzione viene letta ad alta voce.</p>
   <div class="tr-i" style="margin-top:10px"><input id="trin" placeholder="Oppure scrivi qui…" autocomplete="off"><button id="trsend">→</button></div>
  </div>
+ <div class="card mcard"><h2>📷 Traduci un menu</h2>
+  <p class="mut" style="margin:0 0 10px">Fotografa il menu (francese): l'app lo legge, lo traduce e <b>evidenzia i piatti con formaggio</b> in rosso. Arancione = possibile formaggio, verde = ostriche.</p>
+  <div class="row"><label class="b" for="mfile" style="cursor:pointer">📷 Fotografa o scegli foto</label><input type="file" id="mfile" accept="image/*" hidden><button class="s" id="mprep">⬇️ Prepara offline</button></div>
+  <p class="mut" id="mst" style="margin:8px 0 0">La prima volta scarica circa 8 MB: fallo con il wifi.</p>
+  <div id="mres" style="margin-top:8px"></div></div>
  <div id="trlog"></div>
  <button class="s" id="trclr" hidden>🗑️ Cancella tutta la conversazione</button>
  <div class="card"><h2>Limite giornaliero</h2><p class="mut" style="margin:0 0 8px">Il servizio gratuito traduce circa 5.000 caratteri al giorno (≈ 100 frasi brevi) per ogni connessione internet. Con un'email salgono a 50.000. Facoltativa: resta salvata solo su questo telefono e viene inviata solo al servizio di traduzione.</p><input id="tre" type="email" placeholder="la tua email (facoltativa)" style="width:100%"></div>
@@ -191,6 +200,7 @@ details.pk label.c span{flex:1}details.pk label.c.done span{color:var(--mut);tex
 
 <script src="leaflet.js"></script>
 <script src="data.js"></script>
+<script src="tesseract.min.js"></script>
 <script>
 var $=function(i){return document.getElementById(i)};
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
@@ -454,7 +464,7 @@ function drawRest(){
   if(!L){o+='<p>La lista di Nantes non c\'è ancora. Per il cenone del 31 conviene prenotare presto.</p><div class="row"><a class="b s" target="_blank" rel="noopener" href="'+gmQ('restaurant près de 19 Allée du Commandant Charcot, Nantes')+'">Ristoranti vicino all\'Adagio</a></div>';$('rlist').innerHTML=o;return}
   L=L.slice().sort(function(a,b){return (b.pick?1:0)-(a.pick?1:0)});
   o+=L.map(function(r){var addr=r.type.split(' · ').slice(-1)[0],map=r.links.filter(function(l){return l[0]==='Mappa'})[0],nav=map?map[1]:gmQ(r.n+' '+addr+' '+rcity);
-    return '<div class="rest"><div class="h"><b>'+esc(r.n)+'</b>'+(r.pick?'<span class="star">★ scelto</span>':'')+'</div><div class="mut">'+esc(r.type)+'</div>'+r.notes.map(function(n){return '<div style="font-size:13.5px">'+esc(n)+'</div>'}).join('')+r.warn.map(function(w){return '<div class="warnt">'+esc(w)+'</div>'}).join('')+
+    return '<div class="rest"><div class="h"><b>'+esc(r.n)+'</b>'+(r.pick?'<span class="star">★ scelto</span>':'')+(r.booked?'<span class="star" style="background:#2e9e6b;color:#fff">✅ prenotato</span>':'')+'</div><div class="mut">'+esc(r.type)+'</div>'+(r.booked?'<div style="font-size:14px;font-weight:700;color:#2e9e6b">✅ Prenotato: '+esc(r.booked)+'</div>':'')+r.notes.map(function(n){return '<div style="font-size:13.5px">'+esc(n)+'</div>'}).join('')+r.warn.map(function(w){return '<div class="warnt">'+esc(w)+'</div>'}).join('')+
       '<div class="lk"><a class="b" target="_blank" rel="noopener" href="'+esc(safeUrl(nav))+'">🧭 Naviga</a>'+(r.tel?'<a class="b s" href="tel:'+esc(r.tel.split(' (')[0].replace(/\s/g,''))+'">📞 '+esc(r.tel.split(' (')[0])+'</a>':'')+r.links.filter(function(l){return l[0]!=='Mappa'}).map(function(l){return '<a class="b s" target="_blank" rel="noopener" href="'+esc(safeUrl(l[1]))+'">'+esc(l[0])+'</a>'}).join('')+'</div></div>'}).join('');
   o+='<p class="mut">Orari e recensioni da verificare prima di prenotare.</p>';
   $('rlist').innerHTML=o;
@@ -675,6 +685,42 @@ $('trsend').onclick=sendTxt;$('trin').onkeydown=function(e){if(e.key==='Enter')s
 document.querySelectorAll('[data-tl]').forEach(function(b){b.onclick=function(){oth=b.dataset.tl;save('trl',oth);setL()}});
 $('trclr').onclick=function(){if(this.dataset.sure){if(window.speechSynthesis)speechSynthesis.cancel();$('trlog').innerHTML='';clr();delete this.dataset.sure;this.textContent='🗑️ Cancella tutta la conversazione'}else{var b=this;b.dataset.sure=1;b.textContent='Tocca ancora per confermare';setTimeout(function(){if(b.dataset.sure){delete b.dataset.sure;b.textContent='🗑️ Cancella tutta la conversazione'}},3000)}};
 $('tre').value=load('tre')||'';$('tre').onchange=function(){save('tre',this.value.trim())};
+
+// ---- Menu da foto
+var MW=null,MB=false;
+var RED=['fromage','fromages','comte','chevre','camembert','raclette','roquefort','brie','emmental','gruyere','mozzarella','parmesan','reblochon','munster','maroilles','neufchatel','livarot','boursin','cheddar','burrata','feta','mascarpone','ricotta','pecorino','gorgonzola','cantal','morbier','epoisses','tomme','beaufort','cheese','formaggio','formaggi','caprino','fromagere'],
+ ORA=['gratin','gratine','gratinee','gratines','gratinees','croque','tartiflette','fondue','bleu','cordon','pizza','lasagne','lasagnes','quiche','welsh','gratinato','gratinata','gratinati'],
+ GRN=['huitre','huitres','coquillage','coquillages','ostrica','ostriche'];
+function nrm(t){return t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[’']/g,"'")}
+function cls(w){var n=nrm(w);if(RED.indexOf(n)>=0||/fromag|nectaire|pont-l'?eveque|saint-marcellin/.test(n))return 'r';if(ORA.indexOf(n)>=0||/^croque/.test(n))return 'o';if(GRN.indexOf(n)>=0)return 'g';return ''}
+function hl(line,found){return line.split(/([\p{L}][\p{L}'’-]*)/u).map(function(p,i){if(i%2===0)return esc(p);var c=cls(p);if(c){found[c]=found[c]||{};found[c][nrm(p)]=1;return '<mark class="'+c+'">'+esc(p)+'</mark>'}return esc(p)}).join('')}
+function ab(f){return new URL(f,location.href).href}
+function mst(t){$('mst').textContent=t}
+function getW(){if(MW)return MW;if(!window.Tesseract)return Promise.reject(new Error('lib'));
+ MW=Tesseract.createWorker('fra',1,{workerPath:ab('worker.min.js'),corePath:ab('./'),langPath:ab('./'),gzip:false,logger:function(m){if(m.status==='recognizing text')mst('Leggo il menu… '+Math.round(m.progress*100)+'%');else if(/load|initial/.test(m.status))mst('Preparo il lettore di testo… (solo la prima volta)')}}).catch(function(e){MW=null;throw e});return MW}
+function prep(file){var load=createImageBitmap?createImageBitmap(file):Promise.reject();
+ return load.catch(function(){return new Promise(function(res,rej){var im=new Image();im.onload=function(){res(im)};im.onerror=rej;im.src=URL.createObjectURL(file)})}).then(function(bm){
+  var w0=bm.width,h0=bm.height,s=Math.min(1,2000/Math.max(w0,h0)),w=Math.round(w0*s),h=Math.round(h0*s),c=document.createElement('canvas');c.width=w;c.height=h;var x=c.getContext('2d');x.drawImage(bm,0,0,w,h);
+  var d=x.getImageData(0,0,w,h),a=d.data,H=new Array(256).fill(0),i,g;for(i=0;i<a.length;i+=4){g=(a[i]*.299+a[i+1]*.587+a[i+2]*.114)|0;a[i]=g;H[g]++}
+  var n=w*h,lo=0,hi=255,acc=0;for(i=0;i<256;i++){acc+=H[i];if(acc>n*.02){lo=i;break}}acc=0;for(i=255;i>=0;i--){acc+=H[i];if(acc>n*.02){hi=i;break}}
+  var k=hi>lo+20?255/(hi-lo):1;for(i=0;i<a.length;i+=4){g=Math.max(0,Math.min(255,(a[i]-lo)*k));a[i]=a[i+1]=a[i+2]=g}x.putImageData(d,0,0);return c})}
+function blocks(lines){var out=[],cur=[],len=0;lines.forEach(function(l){if(len+l.length>420&&cur.length){out.push(cur);cur=[];len=0}cur.push(l);len+=l.length+1});if(cur.length)out.push(cur);return out}
+function runMenu(file){if(MB)return;MB=true;$('mres').innerHTML='';mst('Preparo la foto…');
+ prep(file).then(function(cv){return getW().then(function(w){return w.recognize(cv)})}).then(function(r){
+  var lines=r.data.text.split('\n').map(function(l){return l.replace(/\s+/g,' ').trim()}).filter(function(l){return l.replace(/[^\p{L}]/gu,'').length>=3});
+  if(!lines.length){mst('Non riesco a leggere testo: riprova con più luce, dritto e da vicino.');MB=false;return}
+  var found={},bl=blocks(lines),box=$('mres'),sum=document.createElement('div');box.appendChild(sum);
+  var els=bl.map(function(b){var d=document.createElement('div');d.className='mb';var o=document.createElement('div');o.className='mo';o.innerHTML=b.map(function(l){return hl(l,found)}).join('\n');var t=document.createElement('div');t.className='mt';t.textContent='Traduco…';d.appendChild(o);d.appendChild(t);box.appendChild(d);return t});
+  var fr=found.r?Object.keys(found.r):[],fo=found.o?Object.keys(found.o):[];
+  sum.className='msum '+(fr.length?'bad':'ok');sum.textContent=fr.length?'🧀 Formaggio nel menu: '+fr.join(', ')+(fo.length?' · possibile: '+fo.join(', '):''):(fo.length?'⚠️ Nessun formaggio esplicito, ma attenzione a: '+fo.join(', '):'Nessuna parola con formaggio riconosciuta. Controlla comunque: la lettura può sbagliare.');
+  var ask=document.createElement('button');ask.className='s';ask.textContent='🔊 Chiedi: c\'è del formaggio?';ask.style.marginTop='8px';ask.onclick=function(){say('Est-ce qu\'il y a du fromage dans ce plat ?','fr-FR')};sum.appendChild(document.createElement('br'));sum.appendChild(ask);
+  mst('Letto. Traduco…');var i=0,fail=false;
+  (function nx(){if(i>=bl.length){mst(fail?'Traduzione non disponibile (limite giornaliero o rete): resta il testo originale evidenziato.':'Fatto. La lettura da foto può contenere errori: nel dubbio chiedi in sala.');MB=false;return}
+   var k=i++;if(fail){els[k].textContent='—';return nx()}
+   tx(bl[k].join('\n'),'fr','it').then(function(t){els[k].textContent=t}).catch(function(){fail=true;els[k].textContent='—'}).then(nx)})();
+ }).catch(function(e){mst(e&&e.message==='lib'?'Lettore di testo non caricato: aggiorna l\'app con internet attivo.':'Lettura non riuscita: '+(e&&e.message||'errore')+'. Con internet attivo e wifi riprova.');MB=false})}
+$('mfile').onchange=function(){var f=this.files[0];this.value='';if(f)runMenu(f)};
+$('mprep').onclick=function(){mst('Scarico il lettore di testo…');getW().then(function(){mst('Pronto: ora funziona anche senza rete.')}).catch(function(){mst('Download non riuscito: riprova con il wifi.')})};
 setL();
 })();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});
