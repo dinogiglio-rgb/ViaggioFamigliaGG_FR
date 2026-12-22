@@ -176,8 +176,8 @@ mark.r{background:#d64538;color:#fff;border-radius:4px;padding:0 3px}mark.o{back
   <div class="tr-i" style="margin-top:10px"><input id="trin" placeholder="Oppure scrivi qui…" autocomplete="off"><button id="trsend">→</button></div>
  </div>
  <div class="card mcard"><h2>📷 Traduci un menu</h2>
-  <p class="mut" style="margin:0 0 10px">Fotografa il menu (francese): l'app lo legge, lo traduce e <b>evidenzia i piatti con formaggio</b> in rosso. Arancione = possibile formaggio, verde = ostriche.</p>
-  <div class="row"><label class="b" for="mfile" style="cursor:pointer">📷 Fotografa o scegli foto</label><input type="file" id="mfile" accept="image/*" hidden><button class="s" id="mprep">⬇️ Prepara offline</button></div>
+  <p class="mut" style="margin:0 0 10px">Fotografa il menu (francese) o scegli un PDF scaricato dal sito del ristorante: l'app lo legge, lo traduce e <b>evidenzia i piatti con formaggio</b> in rosso. Arancione = possibile formaggio, verde = ostriche.</p>
+  <div class="row"><label class="b" for="mfile" style="cursor:pointer">📷 Foto o PDF</label><input type="file" id="mfile" accept="image/*,application/pdf,.pdf" hidden><button class="s" id="mprep">⬇️ Prepara offline</button></div>
   <p class="mut" id="mst" style="margin:8px 0 0">La prima volta scarica circa 8 MB: fallo con il wifi.</p>
   <div id="mres" style="margin-top:8px"></div></div>
  <div id="trlog"></div>
@@ -746,9 +746,23 @@ function prep(file){var load=createImageBitmap?createImageBitmap(file):Promise.r
   var n=w*h,lo=0,hi=255,acc=0;for(i=0;i<256;i++){acc+=H[i];if(acc>n*.02){lo=i;break}}acc=0;for(i=255;i>=0;i--){acc+=H[i];if(acc>n*.02){hi=i;break}}
   var k=hi>lo+20?255/(hi-lo):1;for(i=0;i<a.length;i+=4){g=Math.max(0,Math.min(255,(a[i]-lo)*k));a[i]=a[i+1]=a[i+2]=g}x.putImageData(d,0,0);return c})}
 function blocks(lines){var out=[],cur=[],len=0;lines.forEach(function(l){if(len+l.length>420&&cur.length){out.push(cur);cur=[];len=0}cur.push(l);len+=l.length+1});if(cur.length)out.push(cur);return out}
-function runMenu(file){if(MB)return;MB=true;$('mres').innerHTML='';mst('Preparo la foto…');
- prep(file).then(function(cv){return getW().then(function(w){return w.recognize(cv)})}).then(function(r){
-  var lines=r.data.text.split('\n').map(function(l){return l.replace(/\s+/g,' ').trim()}).filter(function(l){return l.replace(/[^\p{L}]/gu,'').length>=3});
+var PJ=null;
+function getPdf(){if(window.pdfjsLib){pdfjsLib.GlobalWorkerOptions.workerSrc=ab('pdf.worker.min.js');return Promise.resolve(pdfjsLib)}
+ if(PJ)return PJ;PJ=new Promise(function(res,rej){var s=document.createElement('script');s.src='pdf.min.js';s.onload=function(){pdfjsLib.GlobalWorkerOptions.workerSrc=ab('pdf.worker.min.js');res(pdfjsLib)};s.onerror=function(){PJ=null;rej(new Error('lib'))};document.head.appendChild(s)});return PJ}
+function cleanLines(t){return t.split('\n').map(function(l){return l.replace(/\s+/g,' ').trim()}).filter(function(l){return l.replace(/[^\p{L}]/gu,'').length>=3})}
+function pdfLines(file){return Promise.all([getPdf(),file.arrayBuffer()]).then(function(a){return a[0].getDocument({data:a[1]}).promise}).then(function(doc){
+  var N=Math.min(doc.numPages,8),out=[],p=Promise.resolve();
+  for(var n=1;n<=N;n++)(function(n){p=p.then(function(){mst('Leggo il PDF… pagina '+n+' di '+N);return doc.getPage(n)}).then(function(pg){return pg.getTextContent()}).then(function(tc){
+    var rows=[];tc.items.forEach(function(it){if(!it.str||!it.str.trim())return;var y=Math.round(it.transform[5]/3),r=rows.filter(function(q){return Math.abs(q.y-y)<=1})[0];if(!r){r={y:y,a:[]};rows.push(r)}r.a.push([it.transform[4],it.str])});
+    rows.sort(function(a,b){return b.y-a.y});rows.forEach(function(r){r.a.sort(function(a,b){return a[0]-b[0]});out.push(r.a.map(function(x){return x[1]}).join(' '))})})})(n);
+  return p.then(function(){var L=cleanLines(out.join('\n'));if(L.join('').length>=60)return L;
+   var o2=[],q=Promise.resolve();
+   for(var n=1;n<=N;n++)(function(n){q=q.then(function(){mst('PDF scansionato: leggo pagina '+n+' di '+N+'…');return doc.getPage(n)}).then(function(pg){var v=pg.getViewport({scale:2.2}),c=document.createElement('canvas');c.width=v.width;c.height=v.height;return pg.render({canvasContext:c.getContext('2d'),viewport:v}).promise.then(function(){return getW()}).then(function(w){return w.recognize(c)}).then(function(r){o2.push(r.data.text)})})})(n);
+   return q.then(function(){return cleanLines(o2.join('\n'))})})})}
+function getLines(file){if(file.type==='application/pdf'||/\.pdf$/i.test(file.name||''))return pdfLines(file);
+ return prep(file).then(function(cv){return getW().then(function(w){return w.recognize(cv)})}).then(function(r){return cleanLines(r.data.text)})}
+function runMenu(file){if(MB)return;MB=true;$('mres').innerHTML='';mst('Preparo il file…');
+ getLines(file).then(function(lines){
   if(!lines.length){mst('Non riesco a leggere testo: riprova con più luce, dritto e da vicino.');MB=false;return}
   var found={},bl=blocks(lines),box=$('mres'),sum=document.createElement('div');box.appendChild(sum);
   var els=bl.map(function(b){var d=document.createElement('div');d.className='mb';var o=document.createElement('div');o.className='mo';o.innerHTML=b.map(function(l){return hl(l,found)}).join('\n');var t=document.createElement('div');t.className='mt';t.textContent='Traduco…';d.appendChild(o);d.appendChild(t);box.appendChild(d);return t});
@@ -759,7 +773,7 @@ function runMenu(file){if(MB)return;MB=true;$('mres').innerHTML='';mst('Preparo 
   (function nx(){if(i>=bl.length){mst(fail?'Traduzione non disponibile (limite giornaliero o rete): resta il testo originale evidenziato.':'Fatto. La lettura da foto può contenere errori: nel dubbio chiedi in sala.');MB=false;return}
    var k=i++;if(fail){els[k].textContent='—';return nx()}
    tx(bl[k].join('\n'),'fr','it').then(function(t){els[k].textContent=t}).catch(function(){fail=true;els[k].textContent='—'}).then(nx)})();
- }).catch(function(e){mst(e&&e.message==='lib'?'Lettore di testo non caricato: aggiorna l\'app con internet attivo.':'Lettura non riuscita: '+(e&&e.message||'errore')+'. Con internet attivo e wifi riprova.');MB=false})}
+ }).catch(function(e){mst(e&&e.message==='lib'?'Lettore non caricato: aggiorna l\'app con internet attivo.':'Lettura non riuscita: '+(e&&e.message||'errore')+'. Con internet attivo e wifi riprova.');MB=false})}
 $('mfile').onchange=function(){var f=this.files[0];this.value='';if(f)runMenu(f)};
 $('mprep').onclick=function(){mst('Scarico il lettore di testo…');getW().then(function(){mst('Pronto: ora funziona anche senza rete.')}).catch(function(){mst('Download non riuscito: riprova con il wifi.')})};
 setL();
