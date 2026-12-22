@@ -111,6 +111,7 @@ details.pk label.c span{flex:1}details.pk label.c.done span{color:var(--mut);tex
 .mcard .mb{border-top:1px solid var(--line);padding:10px 0}.mcard .mo{font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere}.mcard .mt{font-size:14px;color:var(--mut);margin-top:4px;white-space:pre-wrap}
 mark.r{background:#d64538;color:#fff;border-radius:4px;padding:0 3px}mark.o{background:#f2a93b;color:#000;border-radius:4px;padding:0 3px}mark.g{background:#2e9e6b;color:#fff;border-radius:4px;padding:0 3px}
 .msum{border-radius:12px;padding:10px 12px;font-weight:600;margin-bottom:6px}.msum.bad{background:#d64538;color:#fff}.msum.ok{background:var(--chip)}
+.rest.dim{opacity:.55}.rnb{display:flex;gap:6px;margin-top:8px}.rnb select{max-width:44%}.rnb input{flex:1;min-width:0}
 </style></head><body><div class="app">
 <header><div class="top"><h1>NORMANDIA · BRETAGNA</h1><div class="row"><button class="ic" id="drivebtn">🚗 Guida</button><button class="ic" id="gps">📍 GPS</button></div></div>
 <div class="where" id="where">—</div>
@@ -455,18 +456,58 @@ function tides(){[['Saint-Malo',48.65,-2.03],['Honfleur',49.42,0.23]].forEach(fu
 
 // ---------- Cene
 var rcity=null;
+var RN=load('rnote')||{},RU=load('rmine')||[],RS=null,rAdd=false,rAddC=null,rBound=false;
+var ST=[['','— stato —'],['call','📞 Da chiamare'],['closed','❌ Chiuso'],['full','🈵 Pieno'],['booked','✅ Prenotato']];
+function rn(k){return RN[k]||{t:'',s:''}}
+function setRn(k,f,v){RN[k]=Object.assign({t:'',s:''},RN[k]);RN[k][f]=v;save('rnote',RN)}
+function stBadge(s){var m={call:['📞 da chiamare','var(--acc2)','#000'],closed:['❌ chiuso','var(--bad)','#fff'],full:['🈵 pieno','var(--bad)','#fff'],booked:['✅ prenotato','#2e9e6b','#fff']}[s];return m?'<span class="star" style="background:'+m[1]+';color:'+m[2]+'">'+m[0]+'</span>':''}
+function noteUI(k){var x=rn(k);return '<div class="rnb"><select class="rst" data-k="'+esc(k)+'" aria-label="Stato">'+ST.map(function(o){return '<option value="'+o[0]+'"'+(x.s===o[0]?' selected':'')+'>'+o[1]+'</option>'}).join('')+'</select><input class="rnote" data-k="'+esc(k)+'" placeholder="Nota: es. chiuso il 24, richiamare alle 18" maxlength="200" value="'+esc(x.t)+'"></div>'}
+function normWeb(w){w=(w||'').trim().split(';')[0];if(!w)return '';if(/^http:\/\//i.test(w))return w.replace(/^http:/i,'https:');if(/^https:\/\//i.test(w))return w;return 'https://'+w.replace(/^\/\//,'')}
+function telHref(t){return 'tel:'+String(t).split(';')[0].replace(/[^\d+]/g,'')}
+function uCard(u){var k='u|'+u.id,S=rn(k).s,nav=u.lat?'https://www.google.com/maps/dir/?api=1&travelmode=driving&destination='+u.lat+','+u.lon:gmQ(u.n+' '+(u.addr||'')+' '+u.city);
+ return '<div class="rest'+(S==='closed'||S==='full'?' dim':'')+'"><div class="h"><b>'+esc(u.n)+'</b><span class="star" style="background:var(--chip);color:var(--mut)">➕ aggiunto da me</span>'+stBadge(S)+'</div>'+(u.addr?'<div class="mut">'+esc(u.addr)+'</div>':'')+(u.h?'<div class="mut">'+esc(hoursTxt(u.h))+'</div>':'')+
+  '<div class="lk"><a class="b" target="_blank" rel="noopener" href="'+esc(nav)+'">🧭 Naviga</a>'+(u.tel?'<a class="b s" href="'+esc(telHref(u.tel))+'">📞 '+esc(u.tel.split(';')[0])+'</a>':'')+(u.web?'<a class="b s" target="_blank" rel="noopener" href="'+esc(safeUrl(u.web))+'">🌐 Sito</a>':'')+'<a class="b s" target="_blank" rel="noopener" href="'+gmQ(u.n+' '+u.city)+'">Google Maps</a>'+((u.web||u.tel)?'':'<a class="b s" target="_blank" rel="noopener" href="https://www.google.com/search?q='+encodeURIComponent(u.n+' '+u.city+' restaurant')+'">🔎 Cerca sul web</a>')+'</div>'+noteUI(k)+'<div class="row" style="margin-top:6px"><button class="s rdel" data-id="'+esc(u.id)+'">🗑️ Rimuovi</button></div></div>'}
+function addForm(){
+  if(!rAdd)return '<button class="s radd" style="margin-top:12px;width:100%">＋ Cerca e aggiungi un posto</button>';
+  var o='<div class="rest"><b>Aggiungi un posto a '+esc(rcity)+'</b><div class="row" style="margin-top:8px"><input id="rq" placeholder="Nome del ristorante" style="flex:1" autocomplete="off"><button id="rgo">Cerca</button></div><p class="mut" id="rmsg" style="margin:6px 0">Scrivi il nome: cerco indirizzo, telefono e sito su OpenStreetMap.</p>';
+  if(RS){o+=RS.map(function(e,i){return '<div class="li"><div style="min-width:0"><div><b>'+esc(e.n)+'</b> <span class="mut">'+esc(e.kind||'')+'</span></div><div class="mut">'+esc(e.addr)+'</div><div class="mut">'+(e.tel?'📞 ':'')+(e.web?'🌐 ':'')+(e.h?'🕒':'')+(e.tel||e.web||e.h?'':'solo indirizzo')+'</div></div><button class="rpick" data-i="'+i+'">Aggiungi</button></div>'}).join('')}
+  return o+'<div class="row" style="margin-top:8px"><button class="s rman">Aggiungi solo il nome</button><button class="s radd">Chiudi</button></div></div>'}
+function rSearch(){
+  var q=($('rq').value||'').trim();if(!q)return;var c=CITY[rcity]||[48.85,2.35],m=$('rmsg');m.textContent='Cerco…';
+  var base='https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&extratags=1&limit=6&accept-language=fr&countrycodes=fr&q=';
+  function run(url){return fetch(url).then(function(r){return r.json()})}
+  run(base+encodeURIComponent(q+', '+rcity)+'&viewbox='+(c[1]-.12)+','+(c[0]+.09)+','+(c[1]+.12)+','+(c[0]-.09)+'&bounded=1').then(function(j){return j.length?j:run(base+encodeURIComponent(q+' '+rcity))}).then(function(j){
+    RS=j.map(function(e){var x=e.extratags||{},a=e.address||{};return{n:e.name||q,kind:(e.type||'').replace(/_/g,' '),addr:((a.house_number?a.house_number+' ':'')+(a.road||'')+', '+(a.postcode||'')+' '+(a.city||a.town||a.village||rcity)).replace(/^, /,'').trim(),lat:e.lat,lon:e.lon,tel:x.phone||x['contact:phone']||'',web:normWeb(x.website||x['contact:website']||x.url),h:x.opening_hours||''}});
+    var keep=$('rq').value;drawRest();$('rq').value=keep;
+    $('rmsg').textContent=RS.length?'Tocca «Aggiungi» sul risultato giusto. Sito e telefono compaiono solo se presenti in OpenStreetMap.':'Nessun risultato: prova un altro nome oppure «Aggiungi solo il nome».'
+  }).catch(function(){m.textContent='Ricerca non riuscita: serve internet. Puoi aggiungere solo il nome.'})}
+function rAddPlace(e){RU.push({id:String(Date.now()),city:rcity,n:e.n,addr:e.addr||'',lat:e.lat||'',lon:e.lon||'',tel:e.tel||'',web:e.web||'',h:e.h||''});save('rmine',RU);rAdd=false;RS=null;drawRest()}
+function rBind(){if(rBound)return;rBound=true;var box=$('rlist');
+  box.addEventListener('click',function(ev){var t=ev.target;
+    if(t.closest('.radd')){rAdd=!rAdd;RS=null;drawRest();if(rAdd&&$('rq'))$('rq').focus();return}
+    if(t.closest('#rgo')){rSearch();return}
+    var pk=t.closest('.rpick');if(pk&&RS){rAddPlace(RS[+pk.dataset.i]);return}
+    if(t.closest('.rman')){var q=($('rq').value||'').trim();if(q)rAddPlace({n:q});return}
+    var d=t.closest('.rdel');if(d){if(d.dataset.sure){RU=RU.filter(function(u){return u.id!==d.dataset.id});save('rmine',RU);drawRest()}else{d.dataset.sure=1;d.textContent='Tocca ancora per rimuovere';setTimeout(function(){if(d.isConnected){delete d.dataset.sure;d.textContent='🗑️ Rimuovi'}},3000)}}});
+  box.addEventListener('input',function(ev){if(ev.target.classList.contains('rnote'))setRn(ev.target.dataset.k,'t',ev.target.value)});
+  box.addEventListener('change',function(ev){if(ev.target.classList.contains('rst')){setRn(ev.target.dataset.k,'s',ev.target.value);drawRest()}});
+  box.addEventListener('keydown',function(ev){if(ev.key==='Enter'&&ev.target.id==='rq')rSearch()})}
 function drawRest(){
-  var cities=['Rouen','Honfleur','Saint-Malo','Rennes','Nantes'];
+  var cities=['Rouen','Honfleur','Saint-Malo','Rennes','Nantes'];rBind();
   if(!rcity){var td=todayDay()||DAYS.filter(function(s){return s.d>=today()})[0]||DAYS[0];rcity=cities.indexOf(td.c)>=0?td.c:'Rouen'}
+  if(rAddC!==rcity){rAdd=false;RS=null;rAddC=rcity}
   $('rcity').innerHTML=cities.map(function(c){return '<button class="'+(c===rcity?'on':'s')+'" data-c="'+c+'">'+c+'</button>'}).join('');
   $('rcity').querySelectorAll('button').forEach(function(b){b.onclick=function(){rcity=b.dataset.c;drawRest()}});
   var L=REST[rcity],hk=HOTEL[rcity],o='<h2>Dove cenare a '+esc(rcity)+'</h2>'+(hk?'<p class="mut" style="margin-top:-6px">Alloggio: '+esc(hk.a)+'</p>':'');
-  if(!L){o+='<p>La lista di Nantes non c\'è ancora. Per il cenone del 31 conviene prenotare presto.</p><div class="row"><a class="b s" target="_blank" rel="noopener" href="'+gmQ('restaurant près de 19 Allée du Commandant Charcot, Nantes')+'">Ristoranti vicino all\'Adagio</a></div>';$('rlist').innerHTML=o;return}
-  L=L.slice().sort(function(a,b){return (b.pick?1:0)-(a.pick?1:0)});
-  o+=L.map(function(r){var addr=r.type.split(' · ').slice(-1)[0],map=r.links.filter(function(l){return l[0]==='Mappa'})[0],nav=map?map[1]:gmQ(r.n+' '+addr+' '+rcity);
-    return '<div class="rest"><div class="h"><b>'+esc(r.n)+'</b>'+(r.pick?'<span class="star">★ scelto</span>':'')+(r.booked?'<span class="star" style="background:#2e9e6b;color:#fff">✅ prenotato</span>':'')+'</div><div class="mut">'+esc(r.type)+'</div>'+(r.booked?'<div style="font-size:14px;font-weight:700;color:#2e9e6b">✅ Prenotato: '+esc(r.booked)+'</div>':'')+r.notes.map(function(n){return '<div style="font-size:13.5px">'+esc(n)+'</div>'}).join('')+r.warn.map(function(w){return '<div class="warnt">'+esc(w)+'</div>'}).join('')+
-      '<div class="lk"><a class="b" target="_blank" rel="noopener" href="'+esc(safeUrl(nav))+'">🧭 Naviga</a>'+(r.tel?'<a class="b s" href="tel:'+esc(r.tel.split(' (')[0].replace(/\s/g,''))+'">📞 '+esc(r.tel.split(' (')[0])+'</a>':'')+r.links.filter(function(l){return l[0]!=='Mappa'}).map(function(l){return '<a class="b s" target="_blank" rel="noopener" href="'+esc(safeUrl(l[1]))+'">'+esc(l[0])+'</a>'}).join('')+'</div></div>'}).join('');
-  o+='<p class="mut">Orari e recensioni da verificare prima di prenotare.</p>';
+  if(!L){o+='<p>La lista di '+esc(rcity)+' non c\'è ancora. Per il cenone del 31 conviene prenotare presto.</p><div class="row"><a class="b s" target="_blank" rel="noopener" href="'+gmQ('restaurant près de 19 Allée du Commandant Charcot, Nantes')+'">Ristoranti vicino all\'Adagio</a></div>';L=[]}
+  var items=L.map(function(r){return{r:r,s:rn(rcity+'|'+r.n).s}}),rank=function(x){return (x.s==='closed'||x.s==='full')?3:(x.s==='booked'||x.r.booked)?0:x.r.pick?1:2};
+  items.sort(function(a,b){return rank(a)-rank(b)});
+  o+=items.map(function(it){var r=it.r,K=rcity+'|'+r.n,addr=r.type.split(' · ').slice(-1)[0],map=r.links.filter(function(l){return l[0]==='Mappa'})[0],nav=map?map[1]:gmQ(r.n+' '+addr+' '+rcity);
+    return '<div class="rest'+(it.s==='closed'||it.s==='full'?' dim':'')+'"><div class="h"><b>'+esc(r.n)+'</b>'+(r.pick?'<span class="star">★ scelto</span>':'')+(r.booked?'<span class="star" style="background:#2e9e6b;color:#fff">✅ prenotato</span>':'')+(it.s&&!(it.s==='booked'&&r.booked)?stBadge(it.s):'')+'</div><div class="mut">'+esc(r.type)+'</div>'+(r.booked?'<div style="font-size:14px;font-weight:700;color:#2e9e6b">✅ Prenotato: '+esc(r.booked)+'</div>':'')+r.notes.map(function(n){return '<div style="font-size:13.5px">'+esc(n)+'</div>'}).join('')+r.warn.map(function(w){return '<div class="warnt">'+esc(w)+'</div>'}).join('')+
+      '<div class="lk"><a class="b" target="_blank" rel="noopener" href="'+esc(safeUrl(nav))+'">🧭 Naviga</a>'+(r.tel?'<a class="b s" href="tel:'+esc(r.tel.split(' (')[0].replace(/\s/g,''))+'">📞 '+esc(r.tel.split(' (')[0])+'</a>':'')+r.links.filter(function(l){return l[0]!=='Mappa'}).map(function(l){return '<a class="b s" target="_blank" rel="noopener" href="'+esc(safeUrl(l[1]))+'">'+esc(l[0])+'</a>'}).join('')+'</div>'+noteUI(K)+'</div>'}).join('');
+  var mine=RU.filter(function(u){return u.city===rcity});
+  if(mine.length)o+='<h3>I miei posti</h3>'+mine.map(uCard).join('');
+  o+=addForm()+'<p class="mut">Orari e recensioni da verificare prima di prenotare. Note e posti aggiunti restano solo su questo telefono.</p>';
   $('rlist').innerHTML=o;
 }
 
